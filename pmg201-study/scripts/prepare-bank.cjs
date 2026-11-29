@@ -1,0 +1,3 @@
+const path=require('node:path'),B=require('../lib/banks.cjs');
+async function main(){const input=process.argv[2];if(!input)throw Error('Usage: node prepare-bank.cjs <folder>');const scanned=B.scan(path.resolve(input));if(B.hasBank(scanned.id)){const old=B.loadManifest(scanned.id);if(old.items.every(B.available)){console.log(JSON.stringify(B.summary(B.loadBank(scanned.id))));return;}}const m=B.create({name:scanned.name,files:scanned.files},scanned.root);console.log('BANK '+m.id+' '+m.name+' '+m.items.filter(i=>i.kind==='question').length);const bank=await B.runRecognition(m,(n,total,phase)=>{if(n%25===0||n===total)console.log(phase+' '+n+'/'+total);});console.log(JSON.stringify(B.summary(bank)));}
+main().catch(e=>{console.error(e);process.exitCode=1;});

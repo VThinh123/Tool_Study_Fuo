@@ -1,0 +1,104 @@
+# Tool Study Fuo · Góc ôn tập từ ảnh
+
+Biến thư mục ảnh đề trắc nghiệm thành một thư viện ôn tập trên máy: xem ảnh câu hỏi, chọn đáp án, kiểm tra kết quả và đối chiếu bình chọn/lời giải trong ảnh nguồn.
+
+Tool hỗ trợ nhiều môn, nhiều bộ đề và câu chọn một hoặc nhiều đáp án. Câu hỏi được hiển thị bằng ảnh để tránh mất chữ do OCR; dữ liệu đã đọc được lưu lại để những lần sau mở môn ngay từ giao diện.
+
+**Repo chỉ chứa chương trình. Bạn tự chuẩn bị và nhập thư mục đề của mình.**
+
+## Bắt đầu nhanh trên Windows
+
+1. Cài **Node.js 22 trở lên**, kèm npm, từ [trang tải chính thức](https://nodejs.org/en/download). Bản tool này đã được kiểm tra bằng Node.js 24 trên Windows.
+2. Ở đầu trang GitHub, chọn **Code → Download ZIP**, rồi **giải nén toàn bộ** vào một thư mục có quyền ghi, ví dụ `D:\Tool_Study_Fuo`. Có thể dùng Git thay thế: `git clone https://github.com/VThinh123/Tool_Study_Fuo.git`.
+3. Nhấp đúp **Cai_Dat_Lan_Dau.cmd**. Chờ thông báo cài đặt thành công; bước này cần Internet để tải thư viện nén ảnh.
+4. Nhấp đúp **Mo_Tool_On_Tap.cmd**. Trình duyệt sẽ mở **http://127.0.0.1:4173**.
+5. Bấm **Chọn thư mục môn học**, chọn thư mục đề của bạn và bấm **Nạp câu hỏi và bắt đầu học**.
+
+Máy cần **Windows 10/11**, Windows PowerShell, **Windows OCR tiếng Anh `en-US`** và Chrome hoặc Edge. Nếu nhập ảnh báo thiếu OCR, xem [hướng dẫn cài OCR và xử lý lỗi](docs/HUONG_DAN_NGUOI_MOI.md#thiếu-windows-ocr-tiếng-anh).
+
+Sau khi cài thư viện và ngôn ngữ OCR, việc đọc ảnh và học diễn ra trên máy, không cần Internet hay API key. Không mở trực tiếp `index.html`; file CMD khởi động chương trình cần thiết để OCR hoạt động.
+
+## Chức năng chính
+
+- **Thư viện nhiều môn:** nhập một lần, mở lại từ thẻ môn hoặc menu **Chuyển môn học**. Nhận cả thư mục môn chứa nhiều thư mục đề lồng nhau.
+- **Học bằng ảnh:** giữ phần câu hỏi và các phương án, có phóng to/thu nhỏ và xem ảnh lớn. Cột đáp án được ẩn trước khi kiểm tra.
+- **Chọn một hoặc nhiều đáp án:** nút A–H; có thể sửa số phương án và số đáp án cần chọn riêng cho từng câu nếu nhận diện chưa đúng.
+- **Chấm theo nguồn tham khảo:** ưu tiên tỷ lệ bình chọn, rồi xét bình luận/lời giải khi cần. Câu chưa đủ căn cứ được chấm trung lập. Bạn có thể tự hiệu chỉnh đáp án.
+- **Theo dõi tiến độ:** lọc câu sai/chưa làm, đánh dấu, trộn câu, tìm kiếm nội dung OCR, xuất và khôi phục bản sao lưu tiến độ.
+- **Lưu trữ gọn:** nén JSON/OCR bằng gzip, dùng chung ảnh trùng và nén ảnh phù hợp bằng WebP lossless. Không giảm độ phân giải của vùng ảnh được giữ.
+
+## Chuẩn bị thư mục đề
+
+```text
+Ten_mon_cua_ban/
+  De_01/
+    Trang_001.png
+    Trang_002.png
+  De_02/
+    Trang_001.jpg
+```
+
+Mỗi ảnh tương ứng **một câu hỏi**. Ảnh nên chứa đề và các phương án; nếu có bình chọn/lời giải/bình luận bên phải theo bố cục được hỗ trợ, tool sẽ đọc nguồn đó để tổng hợp đáp án. Có thể nhập ảnh chỉ có đề, rồi tự đối chiếu và hiệu chỉnh đáp án.
+
+Tool hỗ trợ **PNG, JPG/JPEG, BMP, WebP**. PDF được liệt kê như tài liệu đi kèm, chưa tự tách thành câu hỏi. Giới hạn hiện tại: **5.000 ảnh câu hỏi mỗi lần**, **64 MB mỗi tệp**. Bố cục ảnh lạ, ảnh mờ hoặc ảnh chứa nhiều câu có thể cần xử lý trước hoặc chỉnh lại trong giao diện.
+
+## Dùng hằng ngày
+
+1. Mở `Mo_Tool_On_Tap.cmd`.
+2. Chọn **Mở môn** trong thư viện hoặc dùng menu **Chuyển môn học**; không cần trỏ lại thư mục nguồn.
+3. Chọn bộ đề, đọc ảnh, chọn đáp án và bấm **Kiểm tra đáp án**.
+4. Đọc kết quả rồi đối chiếu phần bình chọn/lời giải vừa được mở ở bên cạnh.
+5. Dùng **Sao lưu** định kỳ để lưu tiến độ ra tệp JSON.
+
+Phím tắt: **A–H** hoặc **1–8** để chọn; **Enter** để kiểm tra/chuyển câu khi con trỏ không nằm trong ô nhập hoặc nút.
+
+Xem [hướng dẫn cho người mới](docs/HUONG_DAN_NGUOI_MOI.md) để biết chi tiết về câu nhiều đáp án, thêm môn, sao lưu, chuyển máy và xử lý lỗi.
+
+## Dữ liệu và quyền riêng tư
+
+Lần nhập đầu tiên, tool tự tạo thư mục **Du_lieu_on_tap** ở cùng cấp với thư mục chương trình **pmg201-study**:
+
+```text
+Tool_Study_Fuo/
+  Cai_Dat_Lan_Dau.cmd
+  Mo_Tool_On_Tap.cmd
+  pmg201-study/               mã chương trình và thư viện cài bằng npm
+  Du_lieu_on_tap/             tự tạo sau khi nhập môn, không có trên GitHub
+    Ten_mon/
+      manifest.json
+      subject.json
+      bank.json.gz
+      ocr.json.gz
+    _assets/                 ảnh/tài liệu dùng chung giữa các đề
+```
+
+Ảnh chỉ được chuyển từ trình duyệt đến chương trình tại `127.0.0.1`. Tool không gửi ảnh đến dịch vụ OCR bên ngoài và không ghi đè ảnh gốc. Bản lưu giữ các vùng câu hỏi/phương án và cột nguồn; những phần khác của ảnh chụp có thể được bỏ để tiết kiệm chỗ. Vì vậy, hãy giữ tài liệu gốc nếu bạn cần bảo quản toàn bộ ảnh chụp.
+
+**Nội dung môn** nằm trong `Du_lieu_on_tap`; **tiến độ, đánh dấu và hiệu chỉnh** nằm trong dữ liệu trang của trình duyệt. Sao chép thư viện môn sang máy khác không tự chuyển tiến độ: cần xuất **Sao lưu** và nhập **Khôi phục** riêng. `.gitignore` loại thư viện môn, ảnh đề, OCR, bản sao lưu, cache và `node_modules` khỏi Git.
+
+## Quy tắc đáp án và giới hạn OCR
+
+Với câu chọn một đáp án, nếu A có 24% và B có 76% thì tool dùng **B**, kể cả bình luận/lời giải chọn A. Với câu chọn nhiều, lấy đủ số phương án có tỷ lệ cao nhất theo yêu cầu nhận diện được. Khi đồng hạng ở vị trí cần chọn, xét số lượt nếu đọc được đầy đủ, rồi xét bình luận và dòng đáp án trong lời giải. Nếu không có bình chọn đủ căn cứ thì dùng bình luận trước lời giải. Đáp án tự hiệu chỉnh được ưu tiên riêng.
+
+Đây là **đáp án tham khảo theo nguồn**, không phải hệ thống tự giải câu hỏi. Bình chọn nhiều nhất có thể sai về kiến thức. OCR có thể đọc nhầm tỷ lệ, số lựa chọn hoặc kiểu chọn; luôn đối chiếu ảnh khi có nghi ngờ. OCR hiện dùng `en-US`; tìm kiếm tiếng Việt có thể bỏ sót từ khóa, nhưng phần đề vẫn được hiển thị bằng ảnh.
+
+## Cài đặt và kiểm tra bằng dòng lệnh
+
+Mở Terminal tại thư mục repo:
+
+```powershell
+cd pmg201-study
+npm.cmd ci
+npm.cmd test
+npm.cmd start
+```
+
+`npm test` kiểm tra quy tắc chấm và lưu trữ bằng dữ liệu mẫu tạo trong thư mục tạm, không cần đề thật. Mã nguồn gồm HTML/CSS/JavaScript, máy chủ Node.js cục bộ, bộ nén ảnh `sharp` và Windows OCR qua PowerShell.
+
+Muốn xử lý trước một thư mục đề bằng dòng lệnh, chạy từ thư mục repo:
+
+```powershell
+node pmg201-study/scripts/prepare-bank.cjs "D:\De_on_tap\Ten_mon"
+```
+
+Phần nhập/OCR yêu cầu Windows; đây là ứng dụng chạy trên máy, không phải website tĩnh để đưa lên GitHub Pages.

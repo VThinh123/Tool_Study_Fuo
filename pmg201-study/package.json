@@ -1,0 +1,20 @@
+{
+  "name": "goc-on-tap-local",
+  "version": "3.0.0",
+  "private": true,
+  "description": "Offline exam-image study tool with Windows OCR and a persistent subject library",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/VThinh123/Tool_Study_Fuo.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node start.cjs",
+    "test": "node scripts/poll-policy-test.cjs && node scripts/storage-test.cjs"
+  },
+  "dependencies": {
+    "sharp": "0.34.5"
+  }
+}
