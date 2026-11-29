@@ -1,6 +1,7 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto');
 const B=require('./lib/banks.cjs'),F=require('./folder-core.js');
 const S=require('./lib/storage.cjs');
+const W=require('./lib/windows.cjs');
 const TYPE={'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','css':'text/css; charset=utf-8','png':'image/png','jpg':'image/jpeg','jpeg':'image/jpeg','webp':'image/webp','bmp':'image/bmp','pdf':'application/pdf'};
 const STATIC=new Set(['index.html','style.css','app.js','core.js','folder-core.js','folder-loader.js']);
 function makeServer(){
@@ -17,8 +18,8 @@ function makeServer(){
    if(req.headers.host!=='127.0.0.1:'+address.port){json(res,403,{error:'Chỉ truy cập qua địa chỉ cục bộ của tool.'});return;}
    if(req.headers.origin&&req.headers.origin!==origin||req.headers['sec-fetch-site']==='cross-site'){json(res,403,{error:'Yêu cầu không cùng nguồn.'});return;}
    const url=new URL(req.url,origin),p=url.pathname;
-   if(p==='/api/health'&&req.method==='GET'){json(res,200,{app:'study-folders',version:3,pid:process.pid});return;}
-   if(p==='/api/session'&&req.method==='GET'){json(res,200,{token,version:3,ocr:'Windows OCR'});return;}
+   if(p==='/api/health'&&req.method==='GET'){json(res,200,{app:'study-folders',version:W.RUNTIME_VERSION,pid:process.pid});return;}
+   if(p==='/api/session'&&req.method==='GET'){json(res,200,{token,version:W.RUNTIME_VERSION,ocr:'Windows OCR'});return;}
    if(p.startsWith('/api/')&&req.headers['x-study-token']!==token){json(res,403,{error:'Phiên làm việc đã hết hạn. Tải lại trang rồi chọn thư mục.'});return;}
    if(p==='/api/subjects'&&req.method==='GET'){json(res,200,{subjects:B.listSubjects().map(s=>({...s,busy:jobs.get(s.id)?.status==='processing'})),dataFolder:'Du_lieu_on_tap'});return;}
    if(p==='/api/manifest'&&req.method==='POST'){

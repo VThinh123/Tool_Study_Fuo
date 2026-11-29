@@ -44,7 +44,7 @@
  $('changeFolder').addEventListener('click',showPicker);$('returnStudy').addEventListener('click',()=>{if(!window.StudyApp.hasBank())return;$('folderScreen').hidden=true;$('studyScreen').hidden=false;for(const id of ['changeFolder','export','import'])$(id).hidden=false;});
  async function init(){
   if(location.protocol==='file:'){$('launchHelp').hidden=false;$('loadFolder').disabled=true;return;}
-  try{const session=await api('session');token=session.token;if(session.version<3)throw Error('Cần khởi động lại tool để dùng thư viện môn.');$('launchHelp').hidden=true;await refreshLibrary();const pending=sessionStorage.getItem('study-pending-import');if(pending&&/^[a-f0-9]{32}$/.test(pending)){setBusy(true);try{await poll(pending);}catch(e){error(e.message);}finally{setBusy(false);}}}
+  try{const session=await api('session');token=session.token;if(session.version<4)throw Error('Cần mở lại Mo_Tool_On_Tap.cmd để chạy bản sửa PowerShell.');$('launchHelp').hidden=true;await refreshLibrary();const pending=sessionStorage.getItem('study-pending-import');if(pending&&/^[a-f0-9]{32}$/.test(pending)){setBusy(true);try{await poll(pending);}catch(e){error(e.message);}finally{setBusy(false);}}}
   catch(err){$('launchHelp').hidden=false;error('Chưa kết nối được chương trình trên máy. Hãy mở lại Mo_Tool_On_Tap.cmd.');}
  }
  init();

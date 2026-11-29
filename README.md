@@ -6,6 +6,8 @@ Tool hỗ trợ nhiều môn, nhiều bộ đề và câu chọn một hoặc nh
 
 **Repo chỉ chứa chương trình. Bạn tự chuẩn bị và nhập thư mục đề của mình.**
 
+**Bản 3.0.1** sửa lỗi `spawn powershell.exe ENOENT` trên máy thiếu PowerShell trong `PATH`. Tool tự tìm PowerShell theo đường dẫn hệ thống; sau khi cập nhật, mở lại `Mo_Tool_On_Tap.cmd` để thay tiến trình cũ. Xem [cách khắc phục PowerShell ENOENT](docs/HUONG_DAN_NGUOI_MOI.md#powershell-enoent).
+
 ## Bắt đầu nhanh trên Windows
 
 1. Cài **Node.js 22 trở lên**, kèm npm, từ [trang tải chính thức](https://nodejs.org/en/download). Bản tool này đã được kiểm tra bằng Node.js 24 trên Windows.
@@ -94,6 +96,8 @@ npm.cmd start
 ```
 
 `npm test` kiểm tra quy tắc chấm và lưu trữ bằng dữ liệu mẫu tạo trong thư mục tạm, không cần đề thật. Mã nguồn gồm HTML/CSS/JavaScript, máy chủ Node.js cục bộ, bộ nén ảnh `sharp` và Windows OCR qua PowerShell.
+
+Trên Windows đã có OCR en-US, chạy `npm.cmd run test:ocr` trong `pmg201-study` để kiểm tra nhập một ảnh mẫu tự tạo khi `PATH` rỗng, gồm khởi chạy PowerShell, OCR và lưu môn.
 
 Muốn xử lý trước một thư mục đề bằng dòng lệnh, chạy từ thư mục repo:
 

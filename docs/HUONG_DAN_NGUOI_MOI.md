@@ -70,6 +70,22 @@ node --version
 npm.cmd --version
 ```
 
+### PowerShell ENOENT
+
+Lỗi `spawn powershell.exe ENOENT` nghĩa là chương trình chưa khởi chạy được Windows PowerShell để đọc ảnh. Bản 3.0.0 gọi PowerShell thông qua `PATH`; máy thiếu đường dẫn PowerShell trong `PATH` có thể gặp lỗi này dù PowerShell vẫn có trên ổ đĩa.
+
+**Cách sửa:** tải bản tool mới nhất từ GitHub, giải nén và chép đè mã chương trình vào thư mục đang dùng, giữ nguyên `Du_lieu_on_tap`. Sau đó mở lại **Mo_Tool_On_Tap.cmd** để thay tiến trình bản cũ, tải lại trang và chọn lại thư mục đề đã nhập dở. Bản 3.0.1 tự tìm PowerShell qua đường dẫn hệ thống, không yêu cầu tự chỉnh `PATH`.
+
+Có thể kiểm tra PowerShell tích hợp bằng **Win + R**, nhập:
+
+```text
+%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe
+```
+
+Nếu cửa sổ PowerShell mở được, tải bản sửa là bước xử lý phù hợp. Nếu Windows không tìm thấy cả tệp này, cần kiểm tra/khôi phục thành phần **Windows PowerShell** trên máy hoặc nhờ người quản trị hỗ trợ. Tool dùng Windows PowerShell tích hợp; cài riêng PowerShell 7 (`pwsh`) không đổi bộ chạy mà tool đang gọi. Tool cần chạy trên Windows, không hỗ trợ OCR bằng script này trên macOS/Linux.
+
+Lỗi này xuất hiện trước bước đọc OCR. Lỗi thiếu ngôn ngữ OCR tiếng Anh là trường hợp khác, hướng dẫn bên dưới.
+
 ### Thiếu Windows OCR tiếng Anh
 
 Nếu có lỗi `Windows OCR English (en-US) is not installed`, vào **Settings → Time & language → Language & region** (tên mục có thể khác theo bản Windows), thêm **English (United States)** và cài thành phần **Optical character recognition / OCR** trong tùy chọn ngôn ngữ. Việc tải thành phần ngôn ngữ cần Internet. Sau đó mở lại tool và nhập lại thư mục.

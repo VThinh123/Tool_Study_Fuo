@@ -2,6 +2,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const F=require('../folder-core.js');
 const C=require('../core.js');
 const S=require('./storage.cjs');
+const W=require('./windows.cjs');
 const APP=path.resolve(__dirname,'..'),CACHE=S.ROOT,VERSION='folder-v2.1';
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8').replace(/^\uFEFF/,''));
 function identify(m){return crypto.createHash('sha256').update(VERSION+'\n'+F.canonical(m)).digest('hex').slice(0,32);}
@@ -67,7 +68,7 @@ function parse(m,item,raw){
 function compile(m){const questions=[],failures=[];for(const item of m.items.filter(i=>i.kind==='question')){const p=path.join(directory(m.id),'ocr',item.index+'.json');if(!fs.existsSync(p)){failures.push({path:item.path,error:'Chưa xử lý'});continue;}const raw=read(p);if(raw.error){failures.push({path:item.path,error:raw.error});continue;}questions.push(S.transformQuestion(parse(m,item,raw),item));}return saveBank(m,questions,failures);}
 async function runRecognition(m,onProgress=()=>{}){
  S.unpackOcr(m.id);S.saveManifest(m);
- await new Promise((resolve,reject)=>{const proc=spawn('powershell.exe',['-NoProfile','-ExecutionPolicy','Bypass','-File',path.join(APP,'scripts','recognize-bank.ps1'),'-ManifestPath',S.manifestPath(m.id)],{windowsHide:true});let output='',tail='';proc.stdout.on('data',b=>{output+=b.toString();let n;while((n=output.indexOf('\n'))>=0){const line=output.slice(0,n).trim();output=output.slice(n+1);const match=line.match(/^PROGRESS (\d+) (\d+)/);if(match)onProgress(Number(match[1]),Number(match[2]),'ocr');}});proc.stderr.on('data',b=>tail=(tail+b.toString()).slice(-3000));proc.on('error',reject);proc.on('exit',code=>code===0?resolve():reject(Error(tail||'Windows OCR đã dừng, mã '+code)));});
+ await new Promise((resolve,reject)=>{const proc=spawn(W.powerShell(),['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',path.join(APP,'scripts','recognize-bank.ps1'),'-ManifestPath',S.manifestPath(m.id)],{windowsHide:true});let output='',tail='';proc.stdout.on('data',b=>{output+=b.toString();let n;while((n=output.indexOf('\n'))>=0){const line=output.slice(0,n).trim();output=output.slice(n+1);const match=line.match(/^PROGRESS (\d+) (\d+)/);if(match)onProgress(Number(match[1]),Number(match[2]),'ocr');}});proc.stderr.on('data',b=>tail=(tail+b.toString()).slice(-3000));proc.on('error',e=>reject(Error('Không thể khởi chạy Windows PowerShell ('+e.code+'). Kiểm tra thành phần Windows PowerShell trên máy.')));proc.on('close',code=>code===0?resolve():reject(Error(tail||'Windows OCR đã dừng, mã '+code)));});
  const bank=compile(m);await S.compact(m,bank,(n,t)=>onProgress(n,t,'compact'));S.packOcr(m.id);S.removeScratch(m.id);return bank;
 }
 module.exports={APP,CACHE,VERSION,read,identify,scan,create,directory,sourceUrl,summary,saveBank,parse,compile,runRecognition,answers,readPoll,loadBank:S.loadBank,hasBank:S.hasBank,loadManifest:S.loadManifest,listSubjects:S.subjects,listManifests:S.manifests,available:S.available};
