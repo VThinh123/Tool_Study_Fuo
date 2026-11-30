@@ -29,10 +29,13 @@ async function main(){
  try{
   const sharp=require('sharp'),B=require('../lib/banks.cjs'),F=require('../folder-core.js');sharp.cache(false);
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="500"><rect width="1200" height="500" fill="white"/><g fill="black" font-family="Arial" font-size="30"><text x="65" y="90">Which number equals two plus two?</text><text x="65" y="160">A. Two</text><text x="65" y="220">B. Three</text><text x="65" y="280">C. Four</text><text x="65" y="340">D. Five</text></g></svg>';
-  const image=await sharp(Buffer.from(svg)).png().toBuffer(),m=B.create(F.manifest('Synthetic OCR test',[{path:'Example/Question.png',size:image.length,modified:1}]));
-  fs.mkdirSync(path.dirname(m.items[0].absolute),{recursive:true});fs.writeFileSync(m.items[0].absolute,image);
-  process.env.PATH='';const bank=await B.runRecognition(m);assert.equal(bank.failures.length,0);assert.equal(bank.questions.length,1);assert.match(bank.questions[0].question,/two/i);assert.ok(B.loadManifest(m.id).items.every(B.available));
+  const image=await sharp(Buffer.from(svg)).png().toBuffer(),m=B.create(F.manifest('Synthetic OCR test',[1,2].map(n=>({path:'Example/Question_'+n+'.png',size:image.length,modified:1}))));
+  for(const i of m.items){fs.mkdirSync(path.dirname(i.absolute),{recursive:true});fs.writeFileSync(i.absolute,image);}
+  process.env.PATH='';const bank=await B.runRecognition(m);assert.equal(bank.failures.length,0);assert.equal(bank.questions.length,2);assert.match(bank.questions[0].question,/two/i);assert.ok(B.loadManifest(m.id).items.every(B.available));
+  const S=require('../lib/storage.cjs'),again=B.loadManifest(m.id);again.items[0].transform={x:10,y:10,width:1200,height:500,sourceWidth:1210,sourceHeight:510};S.saveManifest(again);S.invalidateOcr(m.id,[0,1]);bank.failures=[{path:again.items[0].path,error:'Synthetic retry'}];S.saveBank(bank);const retried=await B.runRecognition(again);assert.equal(retried.questions[0].assetGeometry,true);assert.deepEqual(retried.questions[0].crop,bank.questions[0].crop,'Re-reading an existing asset must not subtract the old crop twice');assert.equal(S.read(path.join(B.directory(m.id),'ocr.json.gz')).records.find(r=>r.index===1).reuseBank,true,'Healthy questions reuse their bank when the OCR cache is missing');
   console.log('PASS complete image import, Windows OCR, compression, and persistent subject storage with an empty PATH.');
+  console.log('PASS retrying a previously cropped asset uses PNG decoding and keeps coordinates in the correct image space.');
+  console.log('PASS healthy questions reuse the saved bank instead of running OCR again during repair.');
  }finally{
   if(previousPath===undefined)delete process.env.PATH;else process.env.PATH=previousPath;
   const resolved=path.resolve(temp);if(!resolved.startsWith(path.resolve(os.tmpdir())+path.sep)||!path.basename(resolved).startsWith('study-powershell-ocr-'))throw Error('Unsafe test cleanup');fs.rmSync(resolved,{recursive:true,force:true,maxRetries:3,retryDelay:200});

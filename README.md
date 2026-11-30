@@ -6,7 +6,7 @@ Tool hỗ trợ nhiều môn, nhiều bộ đề và câu chọn một hoặc nh
 
 **Repo chỉ chứa chương trình. Bạn tự chuẩn bị và nhập thư mục đề của mình.**
 
-**Bản 3.0.1** sửa lỗi `spawn powershell.exe ENOENT` trên máy thiếu PowerShell trong `PATH`. Tool tự tìm PowerShell theo đường dẫn hệ thống; sau khi cập nhật, mở lại `Mo_Tool_On_Tap.cmd` để thay tiến trình cũ. Xem [cách khắc phục PowerShell ENOENT](docs/HUONG_DAN_NGUOI_MOI.md#powershell-enoent).
+**Bản 3.1.0** sửa cơ chế hiển thị ảnh và tăng khả năng chuyển máy: ảnh HTML thông thường, PNG dự phòng, kiểm tra vùng ảnh trắng, khôi phục riêng ảnh lỗi và chuẩn hóa ảnh trước OCR. Mở lại `Mo_Tool_On_Tap.cmd` sau khi cập nhật để thay tiến trình cũ. Bản sửa PowerShell ENOENT từ 3.0.1 tiếp tục được giữ.
 
 ## Bắt đầu nhanh trên Windows
 
@@ -16,7 +16,7 @@ Tool hỗ trợ nhiều môn, nhiều bộ đề và câu chọn một hoặc nh
 4. Nhấp đúp **Mo_Tool_On_Tap.cmd**. Trình duyệt sẽ mở **http://127.0.0.1:4173**.
 5. Bấm **Chọn thư mục môn học**, chọn thư mục đề của bạn và bấm **Nạp câu hỏi và bắt đầu học**.
 
-Máy cần **Windows 10/11**, Windows PowerShell, **Windows OCR tiếng Anh `en-US`** và Chrome hoặc Edge. Nếu nhập ảnh báo thiếu OCR, xem [hướng dẫn cài OCR và xử lý lỗi](docs/HUONG_DAN_NGUOI_MOI.md#thiếu-windows-ocr-tiếng-anh).
+Máy cần **Windows 10/11**, Windows PowerShell, **Windows OCR tiếng Anh `en-US`** và trình duyệt hiện đại có hỗ trợ chọn thư mục, chẳng hạn Chrome, Edge, Firefox, Cốc Cốc hoặc Opera. **Không bắt buộc Chrome.** Ảnh dùng phần tử [HTML img](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img), có PNG dự phòng khi trình duyệt không giải mã được định dạng đã lưu. Nếu nhập ảnh báo thiếu OCR, xem [hướng dẫn cài OCR và xử lý lỗi](docs/HUONG_DAN_NGUOI_MOI.md#thiếu-windows-ocr-tiếng-anh).
 
 Sau khi cài thư viện và ngôn ngữ OCR, việc đọc ảnh và học diễn ra trên máy, không cần Internet hay API key. Không mở trực tiếp `index.html`; file CMD khởi động chương trình cần thiết để OCR hoạt động.
 
@@ -24,6 +24,7 @@ Sau khi cài thư viện và ngôn ngữ OCR, việc đọc ảnh và học di�
 
 - **Thư viện nhiều môn:** nhập một lần, mở lại từ thẻ môn hoặc menu **Chuyển môn học**. Nhận cả thư mục môn chứa nhiều thư mục đề lồng nhau.
 - **Học bằng ảnh:** giữ phần câu hỏi và các phương án, có phóng to/thu nhỏ và xem ảnh lớn. Cột đáp án được ẩn trước khi kiểm tra.
+- **Tự xử lý ảnh trắng/lỗi:** mở rộng vùng câu hỏi nếu vùng cắt nhận diện bị trắng; có **Chỉnh vùng ảnh**, thử tải lại và **Khôi phục ảnh**. Nếu mất tệp, chọn lại thư mục nguồn để nhập lại riêng ảnh đó, giữ mã môn và tiến độ.
 - **Chọn một hoặc nhiều đáp án:** nút A–H; có thể sửa số phương án và số đáp án cần chọn riêng cho từng câu nếu nhận diện chưa đúng.
 - **Chấm theo nguồn tham khảo:** ưu tiên tỷ lệ bình chọn, rồi xét bình luận/lời giải khi cần. Câu chưa đủ căn cứ được chấm trung lập. Bạn có thể tự hiệu chỉnh đáp án.
 - **Theo dõi tiến độ:** lọc câu sai/chưa làm, đánh dấu, trộn câu, tìm kiếm nội dung OCR, xuất và khôi phục bản sao lưu tiến độ.
@@ -74,7 +75,9 @@ Tool_Study_Fuo/
     _assets/                 ảnh/tài liệu dùng chung giữa các đề
 ```
 
-Ảnh chỉ được chuyển từ trình duyệt đến chương trình tại `127.0.0.1`. Tool không gửi ảnh đến dịch vụ OCR bên ngoài và không ghi đè ảnh gốc. Bản lưu giữ các vùng câu hỏi/phương án và cột nguồn; những phần khác của ảnh chụp có thể được bỏ để tiết kiệm chỗ. Vì vậy, hãy giữ tài liệu gốc nếu bạn cần bảo quản toàn bộ ảnh chụp.
+Ảnh chỉ được chuyển từ trình duyệt đến chương trình tại `127.0.0.1`. Tool không gửi ảnh đến dịch vụ OCR bên ngoài và không ghi đè ảnh gốc. **Từ 3.1.0, ảnh nhập mới được giữ đầy đủ, chỉ cắt khi hiển thị**, tránh mất chữ do nhận sai bố cục. WebP được giải mã bằng thư viện đi kèm trước OCR, JPEG được xử lý hướng xoay EXIF và ảnh trong suốt được đặt trên nền trắng. Ảnh trùng vẫn chỉ lưu một lần; JSON và OCR vẫn nén gzip.
+
+Một số bản dữ liệu tạo trước 3.1.0 đã bỏ các vùng ngoài khung nhận diện. Cập nhật mã không thể khôi phục những điểm ảnh đã bị bỏ: nếu môn cũ vẫn trắng/thiếu chữ, dùng **Chỉnh vùng ảnh → Khôi phục ảnh** và chọn lại đúng thư mục đề gốc. Các câu khác và tiến độ được giữ.
 
 **Nội dung môn** nằm trong `Du_lieu_on_tap`; **tiến độ, đánh dấu và hiệu chỉnh** nằm trong dữ liệu trang của trình duyệt. Sao chép thư viện môn sang máy khác không tự chuyển tiến độ: cần xuất **Sao lưu** và nhập **Khôi phục** riêng. `.gitignore` loại thư viện môn, ảnh đề, OCR, bản sao lưu, cache và `node_modules` khỏi Git.
 
@@ -96,6 +99,12 @@ npm.cmd start
 ```
 
 `npm test` kiểm tra quy tắc chấm và lưu trữ bằng dữ liệu mẫu tạo trong thư mục tạm, không cần đề thật. Mã nguồn gồm HTML/CSS/JavaScript, máy chủ Node.js cục bộ, bộ nén ảnh `sharp` và Windows OCR qua PowerShell.
+
+`npm.cmd run doctor` kiểm tra Node.js, thư viện ảnh, quyền ghi và vị trí PowerShell. `npm.cmd run test:browser` chạy trình duyệt Chrome/Edge **đã cài trên máy**, bằng hồ sơ tạm riêng; có thể đặt `STUDY_TEST_BROWSER` trỏ đến một trình duyệt Chromium khác để kiểm tra. Tool không cài hoặc tải trình duyệt khi người dùng mở chương trình.
+
+`npm.cmd run test:startup` kiểm tra khởi động một bản sao tại đường dẫn tiếng Việt, thư viện native, PATH rỗng và tự thay tiến trình cũ trên một cổng kiểm thử riêng.
+
+Các bài kiểm thử 3.1.0 đã chạy trên **Chrome và Edge**: kiểm tra điểm ảnh hiển thị thật, ẩn cột đáp án, dự phòng PNG khi chặn ảnh gốc, vùng cắt lỗi/trắng, chỉnh vùng và giữ tiến độ, màn hình nhỏ, nhập PNG/WebP/JPEG xoay EXIF, đường dẫn tiếng Việt, dữ liệu bị thiếu và thư viện chuyển vị trí. **Firefox và các engine khác chưa được chạy kiểm thử trực tiếp cho bản này**; giao diện dùng chuẩn web thay vì API ảnh riêng của Chrome. Phần OCR vẫn yêu cầu máy Windows, không hỗ trợ chạy native trên macOS/Linux.
 
 Trên Windows đã có OCR en-US, chạy `npm.cmd run test:ocr` trong `pmg201-study` để kiểm tra nhập một ảnh mẫu tự tạo khi `PATH` rỗng, gồm khởi chạy PowerShell, OCR và lưu môn.
 

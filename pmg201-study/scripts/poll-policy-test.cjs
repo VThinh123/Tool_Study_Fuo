@@ -27,4 +27,5 @@ assert.deepEqual(B.readPoll(raw),[{key:'A',count:12,percent:24},{key:'B',count:3
 const missingFirst={...raw,side:[line('Binh chon dap an',2184,174),line('38 100%',2458,292),line('Binh luan',2184,354)]};
 assert.deepEqual(B.readPoll(missingFirst).map(r=>[r.key,r.percent]),[['A',null],['B',100]]);
 assert.deepEqual(choose({pollRows:B.readPoll(missingFirst)}).answer,['B']);
+const parsed=B.parse({id:'0'.repeat(32),name:'Synthetic'}, {path:'Example/Question.png',index:0},{width:1200,height:500,crop:{x:0,y:0,w:800,h:400},main:[line('Choose three answers',50,20),line('Synthetic question',50,60),line('A. One',50,100),line('B. Two',50,140)],side:[]});assert.equal(parsed.required,3);assert.ok(parsed.options.length>=3);
 console.log('PASS percentage-first grading, rounded ties, comment fallback, multiple-choice cutoff ties, existing-cache regrading, manual overrides, and poll row alignment.');

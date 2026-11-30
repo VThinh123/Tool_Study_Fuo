@@ -1,5 +1,6 @@
 @echo off
 setlocal
+set "PATH=%SystemRoot%\System32;%SystemRoot%;%PATH%"
 cd /d "%~dp0pmg201-study"
 where node >nul 2>nul
 if errorlevel 1 (

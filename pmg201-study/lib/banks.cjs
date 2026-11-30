@@ -49,7 +49,8 @@ function parse(m,item,raw){
  const answer=pinned.length?pinned:community.length?community:poll;
  const source=pinned.length?'pinned':community.length?'comments':poll.length?'poll':'unknown';
  const whole=main.map(l=>l.text).join(' ')+' '+(raw.instructions||[]).map(l=>l.text).join(' ');
- let required=Number(norm(whole).match(/(?:choose|select|chon)\s*([1-8])/i)?.[1]||0);
+ const request=norm(whole).match(/(?:choose|select|chon)\s*(?:exactly\s+)?(?:([1-8])(?=\D|$)|(one|two|three|four|five|six|seven|eight|mot|hai|ba|bon|nam|sau|bay|tam)\b)/i),requested=request?.[1]||request?.[2];
+ const numbers={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,mot:1,hai:2,ba:3,bon:4,nam:5,sau:6,bay:7,tam:8};let required=Number(requested)||numbers[requested]||0;
  if(!required)required=/choose two|select two/i.test(whole)?2:pinned.length>1?pinned.length:1;
  let options=[],stem=[];
  const anchors=main.filter(r=>/^[A-H]\s*[.)_-](?:\s|$)/i.test(r.text));const floor=anchors.length?Math.min(...anchors.map(r=>r.y))-45:Infinity;
@@ -58,17 +59,23 @@ function parse(m,item,raw){
  const parseIssue=options.length<2||options.some((o,i)=>o.key!==String.fromCharCode(65+i)||!o.text)||!question||answer.some(k=>!options.some(o=>o.key===k));
  const imageMode=vietnamese||parseIssue||/diagram|formula|chart|PERT|sơ đồ|bảng sau/i.test(whole);
  if(imageMode){const count=Math.max(parseIssue?4:Math.min(8,options.length),...answer.map(k=>k.charCodeAt(0)-64));options=Array.from({length:count},(_,i)=>({key:String.fromCharCode(65+i),text:'Phương án '+String.fromCharCode(65+i)+' trong ảnh'}));}
- const pollOptionCount=Math.max(0,...pollRows.filter(r=>r.percent>0).map(r=>r.key.charCodeAt(0)-64));
+ const pollOptionCount=Math.max(required,...pollRows.map(r=>r.key.charCodeAt(0)-64));
  if(pollOptionCount>options.length)options=Array.from({length:pollOptionCount},(_,i)=>({key:String.fromCharCode(65+i),text:'Phương án '+String.fromCharCode(65+i)+' trong ảnh'}));
  const conflict=Boolean(pinned.length&&community.length&&pinned.join()!==community.join()||pinned.length&&poll.length&&pinned.join()!==poll.join());
  const set=item.path.includes('/')?item.path.slice(0,item.path.lastIndexOf('/')):m.name;
  const page=Number(path.basename(item.path,path.extname(item.path)).match(/(\d+)$/)?.[1]||item.index+1);
- return {id:item.path,set,page,question,options,required,answer,source,pinned,community,poll,pollRows,commentVotes:votes,conflict,explanation:'',image:sourceUrl(m.id,item.index),width:raw.width,height:raw.height,crop:raw.crop,frameCrop:raw.frameCrop,evidenceCrop:raw.evidenceCrop,imageMode:true,needsReview:source!=='pinned'||conflict||required!==answer.length,recognition:'Ảnh gốc; OCR chỉ phục vụ tìm kiếm và nhận diện thông tin đáp án'};
+ return {id:item.path,set,page,question,options,required,answer,source,pinned,community,poll,pollRows,commentVotes:votes,conflict,explanation:'',image:sourceUrl(m.id,item.index),width:raw.width,height:raw.height,crop:raw.crop,frameCrop:raw.frameCrop,evidenceCrop:raw.evidenceCrop,assetGeometry:raw.coordinateSpace==='asset',imageMode:true,needsReview:source!=='pinned'||conflict||required!==answer.length,recognition:'Ảnh gốc; OCR chỉ phục vụ tìm kiếm và nhận diện thông tin đáp án'};
 }
-function compile(m){const questions=[],failures=[];for(const item of m.items.filter(i=>i.kind==='question')){const p=path.join(directory(m.id),'ocr',item.index+'.json');if(!fs.existsSync(p)){failures.push({path:item.path,error:'Chưa xử lý'});continue;}const raw=read(p);if(raw.error){failures.push({path:item.path,error:raw.error});continue;}questions.push(S.transformQuestion(parse(m,item,raw),item));}return saveBank(m,questions,failures);}
+function compile(m){const questions=[],failures=[],previous=hasPrevious();function hasPrevious(){try{return new Map(S.loadBank(m.id).questions.map(q=>[q.id,q]));}catch{return new Map();}}
+ for(const item of m.items.filter(i=>i.kind==='question')){try{const raw=read(path.join(directory(m.id),'ocr',item.index+'.json'));if(raw.reuseBank&&previous.has(item.path)){questions.push(previous.get(item.path));continue;}if(raw.error)throw Error(raw.error);questions.push(S.transformQuestion(parse(m,item,raw),item));}catch(e){
+  if(item.asset&&previous.has(item.path)){questions.push(previous.get(item.path));continue;}
+  failures.push({path:item.path,error:e.message});if(item.imageWidth&&item.imageHeight){const set=item.path.includes('/')?path.posix.dirname(item.path):m.name,frame={x:0,y:0,w:item.imageWidth,h:item.imageHeight};questions.push({id:item.path,set,page:item.index+1,question:'',width:item.imageWidth,height:item.imageHeight,crop:frame,frameCrop:frame,evidenceCrop:null,image:sourceUrl(m.id,item.index),options:['A','B','C','D'].map(key=>({key,text:''})),required:1,answer:[],pinned:[],community:[],poll:[],pollRows:[],commentVotes:[],source:'unknown',imageMode:true,noLayout:true,needsReview:true});}
+ }}return saveBank(m,questions,failures);}
 async function runRecognition(m,onProgress=()=>{}){
- S.unpackOcr(m.id);S.saveManifest(m);
- await new Promise((resolve,reject)=>{const proc=spawn(W.powerShell(),['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',path.join(APP,'scripts','recognize-bank.ps1'),'-ManifestPath',S.manifestPath(m.id)],{windowsHide:true});let output='',tail='';proc.stdout.on('data',b=>{output+=b.toString();let n;while((n=output.indexOf('\n'))>=0){const line=output.slice(0,n).trim();output=output.slice(n+1);const match=line.match(/^PROGRESS (\d+) (\d+)/);if(match)onProgress(Number(match[1]),Number(match[2]),'ocr');}});proc.stderr.on('data',b=>tail=(tail+b.toString()).slice(-3000));proc.on('error',e=>reject(Error('Không thể khởi chạy Windows PowerShell ('+e.code+'). Kiểm tra thành phần Windows PowerShell trên máy.')));proc.on('close',code=>code===0?resolve():reject(Error(tail||'Windows OCR đã dừng, mã '+code)));});
+ const shell=W.powerShell();S.unpackOcr(m.id);
+ try{const previous=S.loadBank(m.id),failed=new Set(previous.failures.map(f=>f.path)),known=new Set(previous.questions.filter(q=>!q.noLayout).map(q=>q.id));for(const i of m.items)if(i.asset&&known.has(i.path)&&!failed.has(i.path)){const p=path.join(directory(m.id),'ocr',i.index+'.json');if(!fs.existsSync(p))S.write(p,{index:i.index,recognizerVersion:3,reuseBank:true});}}catch{}
+ await require('./media.cjs').prepare(m,onProgress);S.saveManifest(m);
+ await new Promise((resolve,reject)=>{const proc=spawn(shell,['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',path.join(APP,'scripts','recognize-bank.ps1'),'-ManifestPath',S.manifestPath(m.id)],{windowsHide:true});let output='',tail='';proc.stdout.on('data',b=>{output+=b.toString();let n;while((n=output.indexOf('\n'))>=0){const line=output.slice(0,n).trim();output=output.slice(n+1);const match=line.match(/^PROGRESS (\d+) (\d+)/);if(match)onProgress(Number(match[1]),Number(match[2]),'ocr');}});proc.stderr.on('data',b=>tail=(tail+b.toString()).slice(-3000));proc.on('error',e=>reject(Error('Không thể khởi chạy Windows PowerShell ('+e.code+'). Kiểm tra thành phần Windows PowerShell trên máy.')));proc.on('close',code=>code===0?resolve():reject(Error(tail||'Windows OCR đã dừng, mã '+code)));});
  const bank=compile(m);await S.compact(m,bank,(n,t)=>onProgress(n,t,'compact'));S.packOcr(m.id);S.removeScratch(m.id);return bank;
 }
 module.exports={APP,CACHE,VERSION,read,identify,scan,create,directory,sourceUrl,summary,saveBank,parse,compile,runRecognition,answers,readPoll,loadBank:S.loadBank,hasBank:S.hasBank,loadManifest:S.loadManifest,listSubjects:S.subjects,listManifests:S.manifests,available:S.available};

@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path');
-const RUNTIME_VERSION=4;
+const RUNTIME_VERSION=5;
 function executable(relative,label,{env=process.env,platform=process.platform,isFile=p=>{try{return fs.statSync(p).isFile();}catch{return false;}}}={}){
  if(platform!=='win32')throw Error('Chức năng đọc ảnh cần Windows 10/11 và Windows PowerShell. Hãy chạy tool trên máy Windows.');
  const get=name=>Object.entries(env).find(([key])=>key.toLowerCase()===name.toLowerCase())?.[1]||'';
@@ -14,4 +14,5 @@ function executable(relative,label,{env=process.env,platform=process.platform,is
 }
 const powerShell=options=>executable('WindowsPowerShell\\v1.0\\powershell.exe','Windows PowerShell 5.1',options);
 const browserLauncher=options=>executable('rundll32.exe','chương trình Windows rundll32.exe',options);
-module.exports={RUNTIME_VERSION,powerShell,browserLauncher};
+function port(env=process.env){const n=Number(env.STUDY_PORT||4173);if(!Number.isInteger(n)||n<1024||n>65535)throw Error('STUDY_PORT phải là số cổng từ 1024 đến 65535.');return n;}
+module.exports={RUNTIME_VERSION,powerShell,browserLauncher,port};

@@ -80,9 +80,10 @@ foreach($entry in $files){
  if(Test-Path -LiteralPath $dest){$cached=Get-Content -LiteralPath $dest -Encoding UTF8 -Raw|ConvertFrom-Json;if($cached.recognizerVersion -eq 3 -and !$RefreshBounds){Write-Output ('PROGRESS '+$i+' '+$files.Count);continue}}
  $img=$null
  try{
-  try{$img=[Drawing.Bitmap]::new([string]$entry.absolute)}catch{
+  $inputPath=if($entry.ocrAbsolute){[string]$entry.ocrAbsolute}else{[string]$entry.absolute}
+  try{$img=[Drawing.Bitmap]::new($inputPath)}catch{
    # WebP and other Windows codecs: decode with WinRT and normalize to PNG.
-   $f=Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync([string]$entry.absolute)) ([Windows.Storage.StorageFile])
+   $f=Await ([Windows.Storage.StorageFile]::GetFileFromPathAsync($inputPath)) ([Windows.Storage.StorageFile])
    $s=Await ($f.OpenAsync([Windows.Storage.FileAccessMode]::Read)) ([Windows.Storage.Streams.IRandomAccessStream])
    try{$de=Await ([Windows.Graphics.Imaging.BitmapDecoder]::CreateAsync($s)) ([Windows.Graphics.Imaging.BitmapDecoder]);$b=Await ($de.GetSoftwareBitmapAsync()) ([Windows.Graphics.Imaging.SoftwareBitmap]);$folder=Await ([Windows.Storage.StorageFolder]::GetFolderFromPathAsync($out)) ([Windows.Storage.StorageFolder]);$png=Await ($folder.CreateFileAsync('decoded.png',[Windows.Storage.CreationCollisionOption]::ReplaceExisting)) ([Windows.Storage.StorageFile]);$os=Await ($png.OpenAsync([Windows.Storage.FileAccessMode]::ReadWrite)) ([Windows.Storage.Streams.IRandomAccessStream]);try{$enc=Await ([Windows.Graphics.Imaging.BitmapEncoder]::CreateAsync([Windows.Graphics.Imaging.BitmapEncoder]::PngEncoderId,$os)) ([Windows.Graphics.Imaging.BitmapEncoder]);$enc.SetSoftwareBitmap($b);AwaitAction ($enc.FlushAsync())}finally{$os.Dispose();$b.Dispose()}}finally{$s.Dispose()}
    $img=[Drawing.Bitmap]::new((Join-Path $out 'decoded.png'))
@@ -114,7 +115,8 @@ foreach($entry in $files){
   }
   $instructions=@()
   if($layout.Left -gt 100){$ir=[Drawing.Rectangle]::new(20,$layout.Top+5,$layout.Left-35,[Math]::Min(135,$layout.Bottom-$layout.Top-10));$instructions=@(OcrRegion $img $ir 1.5)}
-  @{recognizerVersion=3;index=$entry.index;width=$img.Width;height=$img.Height;main=$main;instructions=$instructions;side=$side;answerRows=$answerRows;crop=@{x=$b[0];y=$b[1];w=$b[2];h=$b[3]};frameCrop=$frame;evidenceCrop=$evidence;screenshot=$layout.Screenshot} | ConvertTo-Json -Depth 9 -Compress | Set-Content -LiteralPath $dest -Encoding UTF8
+  $space=if($entry.asset){'asset'}else{'source'}
+  @{recognizerVersion=3;coordinateSpace=$space;index=$entry.index;width=$img.Width;height=$img.Height;main=$main;instructions=$instructions;side=$side;answerRows=$answerRows;crop=@{x=$b[0];y=$b[1];w=$b[2];h=$b[3]};frameCrop=$frame;evidenceCrop=$evidence;screenshot=$layout.Screenshot} | ConvertTo-Json -Depth 9 -Compress | Set-Content -LiteralPath $dest -Encoding UTF8
  }catch{
   @{index=$entry.index;error=$_.Exception.Message} | ConvertTo-Json -Compress | Set-Content -LiteralPath $dest -Encoding UTF8
  }finally{if($img){$img.Dispose()}}

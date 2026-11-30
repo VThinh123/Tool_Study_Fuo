@@ -45,23 +45,30 @@
  }
  function toggle(selected,key,required){if(required===1)return selected.includes(key)?[]:[key];return selected.includes(key)?selected.filter(x=>x!==key):selected.length<required?[...selected,key]:selected;}
  function grade(q,selected){if(selected.length!==q.required)return {valid:false,reason:`Hãy chọn đủ ${q.required} đáp án.`};if(!q.answer.length||q.answer.length!==q.required||q.answer.some(k=>!q.options.some(o=>o.key===k)))return {valid:true,correct:null};return {valid:true,correct:same(q.answer,selected)};}
- function effective(q,overrides,layouts={}){const o=overrides[q.id],l=layouts[q.id];let result=l?{...q,options:Array.from({length:l.count},(_,i)=>({key:String.fromCharCode(65+i),text:''})),required:l.required}:q;result={...result,...resolveAnswer(result)};if(o)result={...result,answer:o.answer,required:l?l.required:o.required,source:'personal',note:o.note,needsReview:false};return result;}
- function pictureCrop(q,full=false){
-  const w=q.width,h=q.height,right=q.evidenceCrop?Math.min(w,Math.max(1,Math.floor(q.evidenceCrop.x)-8)):w;
+ function effective(q,overrides,layouts={}){const o=overrides[q.id],l=layouts[q.id];let result=l?{...q,options:Array.from({length:l.count},(_,i)=>({key:String.fromCharCode(65+i),text:''})),required:l.required}:q;if(l?.picture&&l.picture.source===q.image)result={...result,manualCrop:l.picture};result={...result,...resolveAnswer(result)};if(o)result={...result,answer:o.answer,required:l?l.required:o.required,source:'personal',note:o.note,needsReview:false};return result;}
+ function imageRect(r,width,height){
+  const finite=(v,f)=>Number.isFinite(Number(v))?Number(v):f,w=Math.max(1,finite(width,1)),h=Math.max(1,finite(height,1));
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-  const rect=r=>{const x=clamp(Math.floor(r.x),0,right-1),y=clamp(Math.floor(r.y),0,h-1);return {x,y,w:clamp(Math.ceil(r.w),1,right-x),h:clamp(Math.ceil(r.h),1,h-y)};};
-  const frame=rect(q.frameCrop||{x:0,y:0,w:right,h});if(full)return frame;
-  const r=q.crop||frame,p=24,x=clamp(Math.floor(r.x-p),frame.x,frame.x+frame.w-1);let y=clamp(Math.floor(r.y-p),frame.y,frame.y+frame.h-1);
-  if(q.frameCrop&&r.x<500&&r.y-frame.y<100)y=frame.y;
-  return {x,y,w:Math.max(1,Math.min(frame.x+frame.w,Math.ceil(r.x+r.w+p))-x),h:Math.max(1,Math.min(frame.y+frame.h,Math.ceil(r.y+r.h+p))-y)};
+  if(!r||!(finite(r.w,0)>0)||!(finite(r.h,0)>0))return {x:0,y:0,w,h};
+  if(finite(r.x,0)>=w||finite(r.y,0)>=h||finite(r.x,0)+finite(r.w,w)<=0||finite(r.y,0)+finite(r.h,h)<=0)return {x:0,y:0,w,h};
+  const x=clamp(Math.floor(finite(r.x,0)),0,w-1),y=clamp(Math.floor(finite(r.y,0)),0,h-1);
+  return {x,y,w:Math.max(1,Math.min(w,Math.ceil(finite(r.x,0)+finite(r.w,w)))-x),h:Math.max(1,Math.min(h,Math.ceil(finite(r.y,0)+finite(r.h,h)))-y)};
+ }
+ function pictureCrop(q,full=false){
+  if(q.manualCrop){const p=q.manualCrop;return imageRect({x:p.x*q.width,y:p.y*q.height,w:p.w*q.width,h:p.h*q.height},q.width,q.height);}
+  const base=imageRect(null,q.width,q.height),side=Number(q.evidenceCrop?.x),right=Number.isFinite(side)&&side>0?Math.min(base.w,Math.max(1,Math.floor(side)-8)):base.w;
+  const r=imageRect(q.crop,right,base.h),f=imageRect(q.frameCrop,right,base.h),x=Math.min(r.x,f.x),y=Math.min(r.y,f.y);
+  const frame={x,y,w:Math.max(r.x+r.w,f.x+f.w)-x,h:Math.max(r.y+r.h,f.y+f.h)-y};if(full)return frame;
+  const left=Math.max(frame.x,r.x-24),top=q.frameCrop&&r.x<500&&r.y-frame.y<100?frame.y:Math.max(frame.y,r.y-24);
+  return {x:left,y:top,w:Math.min(frame.x+frame.w,r.x+r.w+24)-left,h:Math.min(frame.y+frame.h,r.y+r.h+24)-top};
  }
  function validateBackup(value,questions){
   if(!value||value.version!==1||!value.records||!value.overrides)throw Error('Tệp sao lưu không đúng định dạng của tool ôn tập.');
   const map=new Map(questions.map(q=>[q.id,q]));const records={},overrides={},layouts={};
-  for(const [id,l] of Object.entries(value.layouts||{})){if(!map.has(id))continue;if(!l||!Number.isInteger(l.count)||l.count<2||l.count>8||!Number.isInteger(l.required)||l.required<1||l.required>l.count)throw Error('Thiết lập lựa chọn không hợp lệ.');layouts[id]={count:l.count,required:l.required};map.set(id,effective(map.get(id),{},layouts));}
+  for(const [id,l] of Object.entries(value.layouts||{})){if(!map.has(id))continue;if(!l||!Number.isInteger(l.count)||l.count<2||l.count>8||!Number.isInteger(l.required)||l.required<1||l.required>l.count)throw Error('Thiết lập lựa chọn không hợp lệ.');layouts[id]={count:l.count,required:l.required};if(l.picture){const p=l.picture;if(![p.x,p.y,p.w,p.h].every(Number.isFinite)||p.x<0||p.y<0||p.w<=0||p.h<=0||p.x+p.w>1.000001||p.y+p.h>1.000001||typeof p.source!=='string'||p.source.length>250)throw Error('Vùng ảnh đã lưu không hợp lệ.');layouts[id].picture={x:p.x,y:p.y,w:p.w,h:p.h,source:p.source};}map.set(id,effective(map.get(id),{},layouts));}
   for(const [id,r] of Object.entries(value.records)){const q=map.get(id);if(!q)continue;if(!r||!Array.isArray(r.selected)||r.selected.some(k=>!q.options.some(o=>o.key===k))||new Set(r.selected).size!==r.selected.length||typeof r.bookmarked!=='boolean'||typeof r.checked!=='boolean')throw Error('Dữ liệu tiến độ không hợp lệ.');records[id]={selected:r.selected,bookmarked:r.bookmarked,checked:r.checked};}
   for(const [id,o] of Object.entries(value.overrides)){const q=map.get(id);if(!q)continue;if(!o||!Array.isArray(o.answer)||!Number.isInteger(o.required)||o.required<1||o.required>q.options.length||o.answer.length!==o.required||new Set(o.answer).size!==o.answer.length||o.answer.some(k=>!q.options.some(x=>x.key===k))||typeof o.note!=='string')throw Error('Dữ liệu đáp án hiệu chỉnh không hợp lệ.');overrides[id]={answer:o.answer,required:o.required,note:o.note.slice(0,4000)};}
   return {version:1,records,overrides,layouts};
  }
- const api={same,toggle,grade,effective,validateBackup,pictureCrop,resolveAnswer,answerDescription,ANSWER_POLICY};if(typeof module==='object'&&module.exports)module.exports=api;else root.PMG=api;
+ const api={same,toggle,grade,effective,validateBackup,pictureCrop,imageRect,resolveAnswer,answerDescription,ANSWER_POLICY};if(typeof module==='object'&&module.exports)module.exports=api;else root.PMG=api;
 })(typeof window==='object'?window:globalThis);

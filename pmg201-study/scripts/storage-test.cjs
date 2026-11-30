@@ -10,8 +10,9 @@ async function main(){
  const bank=B.saveBank(m,m.items.map(q));await S.compact(m,bank);
  assert.ok(fs.existsSync(path.join(S.ROOT,'Môn kiểm thử','bank.json.gz')));assert.ok(fs.existsSync(path.join(S.ROOT,'Môn kiểm thử','manifest.json')));assert.ok(m.items.every(B.available));assert.equal(m.items[0].asset,m.items[1].asset);assert.ok(m.items[0].storedSize<source.length);
  const stored=B.loadBank(m.id);assert.equal(stored.questions.length,2);assert.deepEqual(stored.questions[0].answer,['A']);assert.equal(stored.questions[0].source,'poll');assert.equal(B.listSubjects().length,1);
- const first=stored.questions[0],t=m.items[0].transform;assert.ok(t);assert.match(first.image,/\?v=[a-f0-9]{64}$/);
- for(const r of S.visibleRegions(first.sourceGeometry)){const original=await sharp(source).extract(r).ensureAlpha().raw().toBuffer(),encoded=await sharp(m.items[0].absolute).extract({left:r.left-t.x,top:r.top-t.y,width:r.width,height:r.height}).ensureAlpha().raw().toBuffer();assert.ok(original.equals(encoded),'All question/evidence pixels remain unchanged');}
+ const first=stored.questions[0];assert.equal(m.items[0].transform,null);assert.match(first.image,/\?v=img2-[a-f0-9]{64}$/);
+ const originalPixels=await sharp(source).ensureAlpha().raw().toBuffer(),storedPixels=await sharp(m.items[0].absolute).ensureAlpha().raw().toBuffer();assert.ok(originalPixels.equals(storedPixels),'Every original pixel is preserved, including outside the detected crop');
+ const legacy={...m.items[0],transform:{x:10,y:10,width:210,height:110}},movedQ=S.transformQuestion(q(m.items[0]),legacy);assert.equal(movedQ.crop.x,10);assert.deepEqual(S.transformQuestion(movedQ,legacy).crop,movedQ.crop);
  const crop=C.pictureCrop(first);assert.ok(crop.x>=0&&crop.x+crop.w<first.evidenceCrop.x);assert.ok(stored.questions.every(q=>q.id.startsWith('Đề')));
  const raw=path.join(B.directory(m.id),'ocr');fs.mkdirSync(raw);fs.writeFileSync(path.join(raw,'0.json'),JSON.stringify({index:0,recognizerVersion:3,main:[]}));S.packOcr(m.id);S.removeScratch(m.id);assert.ok(fs.existsSync(path.join(B.directory(m.id),'ocr.json.gz')));assert.ok(!fs.existsSync(raw));S.unpackOcr(m.id);assert.equal(S.read(path.join(raw,'0.json')).index,0);S.removeScratch(m.id);
  const before=fs.statSync(S.bankPath(m.id)).size;assert.ok(before<Buffer.byteLength(JSON.stringify(stored)));

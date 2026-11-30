@@ -61,6 +61,18 @@ Không chỉ chép riêng thư mục `Ten_mon`, vì ảnh dùng chung nằm tron
 
 ## 6. Lỗi thường gặp
 
+### Ảnh câu hỏi trắng hoặc không tải được
+
+1. Cập nhật bản **3.1.0 trở lên**, giữ nguyên `Du_lieu_on_tap`, rồi mở lại **Mo_Tool_On_Tap.cmd**. Chỉ tải lại tab không thay chương trình cũ đang chạy nền. Nếu tool đang nhập ảnh, đợi nhập xong trước khi cập nhật.
+2. Khi ảnh lỗi tải/giải mã, tool thử bản PNG tương thích. Nếu vẫn lỗi, thông báo sẽ có **Thử tải lại ảnh** và **Khôi phục ảnh**.
+3. Nếu ảnh đã tải nhưng phần câu hỏi bị cắt nhầm, bấm **Chỉnh vùng ảnh** và kéo chuột khoanh đủ đề cùng các phương án. Bấm **Lưu vùng đã chọn**. Vùng chỉnh được lưu cùng tiến độ và bản sao lưu. Ảnh trong cửa sổ chỉnh là ảnh gốc, có thể chứa đáp án.
+4. Nếu ảnh gốc trong cửa sổ chỉnh cũng trắng/thiếu chữ, bấm **Khôi phục ảnh**, chọn lại **đúng thư mục môn ban đầu**, rồi bấm nạp. Tool chỉ nhận lại ảnh cần sửa, giữ nguyên mã môn và kết quả học của các câu khác.
+5. Khi chuyển máy, chép **toàn bộ** `Du_lieu_on_tap`, gồm `_assets`. Chép riêng thư mục tên môn sẽ thiếu ảnh.
+
+Bản dữ liệu cũ có thể đã cắt bỏ nội dung do nhận sai bố cục; cần ảnh nguồn để khôi phục phần bị mất. Không cần xóa cả thư viện hay xóa tiến độ để sửa một ảnh.
+
+Tool dùng ảnh HTML và PNG dự phòng để phù hợp với các trình duyệt hiện đại, không bắt buộc Chrome. Nếu trình duyệt/tiện ích đã tắt toàn bộ hình ảnh hoặc chặn địa chỉ cục bộ, cần cho phép hình ảnh và địa chỉ `127.0.0.1`. Chế độ chặn lưu trữ của trình duyệt có thể làm mất khả năng nhớ tiến độ, nhưng ảnh vẫn được hiển thị; hãy dùng Sao lưu trước khi đóng trang.
+
 ### Không tìm thấy Node.js hoặc npm
 
 Cài Node.js 22 trở lên kèm npm rồi mở lại file CMD. Kiểm tra trong Terminal:
@@ -116,6 +128,17 @@ node pmg201-study/server.cjs
 ```
 
 Giữ cửa sổ này mở trong lúc dùng tool để xem thông báo lỗi. Nếu báo `EADDRINUSE`, kiểm tra ứng dụng đang dùng cổng 4173. Nếu chính tool đã chạy, mở `http://127.0.0.1:4173`. Không dừng tiến trình chưa xác định được.
+
+Bản mới kiểm tra tiến trình đang chạy và thư mục chương trình, tránh mở nhầm bản cũ từ lần giải nén khác. Nếu không khởi động được, file mở tool sẽ báo vị trí nhật ký khởi động trong thư mục tạm Windows. Có thể chạy `npm.cmd run doctor` tại `pmg201-study` để kiểm tra môi trường. Không chép `node_modules` từ máy khác; chạy lại **Cai_Dat_Lan_Dau.cmd** trên máy đích để nhận đúng thư viện cho kiến trúc Node.js.
+
+Nếu cần giữ ứng dụng đang dùng cổng 4173, có thể chọn một cổng khác trong PowerShell tại thư mục repo:
+
+```powershell
+$env:STUDY_PORT="4174"
+node pmg201-study/start.cjs
+```
+
+Dùng lại cùng cổng cho những lần sau. Tiến độ trình duyệt gắn với địa chỉ và cổng, nên cần Sao lưu/Khôi phục khi đổi cổng; thư viện môn trên ổ đĩa vẫn giữ nguyên.
 
 ### Câu bị thiếu đáp án hoặc nút lựa chọn không khớp
 

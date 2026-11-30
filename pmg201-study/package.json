@@ -1,6 +1,6 @@
 {
   "name": "goc-on-tap-local",
-  "version": "3.0.1",
+  "version": "3.1.0",
   "private": true,
   "description": "Offline exam-image study tool with Windows OCR and a persistent subject library",
   "repository": {
@@ -12,8 +12,11 @@
   },
   "scripts": {
     "start": "node start.cjs",
-    "test": "node scripts/poll-policy-test.cjs && node scripts/storage-test.cjs && node scripts/windows-test.cjs",
-    "test:ocr": "node scripts/windows-test.cjs --ocr"
+    "test": "node scripts/poll-policy-test.cjs && node scripts/storage-test.cjs && node scripts/media-test.cjs && node scripts/compatibility-test.cjs && node scripts/windows-test.cjs",
+    "test:ocr": "node scripts/windows-test.cjs --ocr",
+    "test:browser": "node scripts/browser-test.cjs",
+    "test:startup": "node scripts/startup-test.cjs",
+    "doctor": "node scripts/doctor.cjs"
   },
   "dependencies": {
     "sharp": "0.34.5"
