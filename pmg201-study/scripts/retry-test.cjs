@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),C=require('../core.js');
+const q=(id,set,answer=['B'],required=1)=>({id,set,answer,required,options:['A','B','C','D'].map(key=>({key}))});
+const questions=[q('single','Exam 1'),q('multi','Exam 1',['A','C'],2),q('correct','Exam 1'),q('unknown','Exam 1',[]),q('pending','Exam 1'),q('other','Exam 2')];
+const record=(selected,checked=true,bookmarked=false)=>({selected,checked,bookmarked});
+const state={set:'Exam 1',filter:'bookmarked',current:'correct',records:{single:record(['A'],true,true),multi:record(['B','D']),correct:record(['A']),unknown:record(['A']),pending:record([],false),other:record(['A'])},overrides:{correct:{answer:['A'],required:1,note:'Verified'}},layouts:{multi:{count:4,required:2}}};
+const correct=state.records.correct,unknown=state.records.unknown,other=state.records.other,overrides=JSON.stringify(state.overrides),layouts=JSON.stringify(state.layouts);
+assert.deepEqual(C.wrongIds(questions,state),['single','multi']);
+assert.deepEqual(C.retryWrong(questions,state),['single','multi']);assert.deepEqual(state.retry,{set:'Exam 1',ids:['single','multi']});assert.equal(state.filter,'all');assert.equal(state.current,'single');assert.deepEqual(state.records.single,record([],false,true));assert.deepEqual(state.records.multi,record([],false));assert.equal(state.records.correct,correct);assert.equal(state.records.unknown,unknown);assert.equal(state.records.other,other);assert.equal(JSON.stringify(state.overrides),overrides);assert.equal(JSON.stringify(state.layouts),layouts);
+assert.deepEqual(C.retryWrong(questions,state),[],'An unfinished retry must not discard unanswered members');
+state.records.single=record(['B'],true,true);state.records.multi=record(['B','D']);assert.deepEqual(state.retry.ids,['single','multi'],'Members stay fixed after grading');
+const restored=C.validateBackup({version:1,...state},questions);assert.deepEqual(restored.retry,state.retry);assert.deepEqual(restored.records,state.records);
+assert.deepEqual(C.retryWrong(questions,state),['multi']);assert.deepEqual(state.records.single,record(['B'],true,true));state.records.multi=record(['C','A']);assert.deepEqual(C.wrongIds(questions,state),[]);const snapshot=JSON.stringify(state);assert.deepEqual(C.retryWrong(questions,state),[]);assert.equal(JSON.stringify(state),snapshot,'No wrong answers means no progress changes');
+assert.equal(C.validateBackup({version:1,records:{},overrides:{}},questions).retry,null,'Old backups remain valid');
+assert.deepEqual(C.validateBackup({version:1,records:{},overrides:{},retry:{set:'Exam 1',ids:['single','single','missing','other']}},questions).retry,{set:'Exam 1',ids:['single']});
+assert.throws(()=>C.validateBackup({version:1,records:{},overrides:{},retry:{set:'Exam 1',ids:'single'}},questions));
+assert.deepEqual(C.wrongIds(questions,{...state,retry:null,set:'all'}),['other']);
+console.log('PASS exam scope, single/multiple answers, personal grading, neutral exclusion, fixed retry members, selective reset, bookmarks/layouts, repeat rounds, and backup compatibility.');

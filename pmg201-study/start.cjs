@@ -21,7 +21,7 @@ async function main(){
   if(!current)throw Error('Không khởi động được tool. Nhật ký: '+log+'\n'+fs.readFileSync(log,'utf8').slice(-2000));
  }
  if(current.version<W.RUNTIME_VERSION||current.appDirectory&&!same(current.appDirectory,__dirname))throw Error('Bản tool cũ vẫn chạy. Đóng phiên bản cũ rồi mở lại Mo_Tool_On_Tap.cmd.');
- if(process.env.STUDY_NO_BROWSER!=='1')try{const browser=spawn(W.browserLauncher(),['url.dll,FileProtocolHandler',url+'/?v=image-compat-8'],{detached:true,windowsHide:true,stdio:'ignore'});await new Promise((resolve,reject)=>{browser.once('error',reject);browser.once('spawn',resolve);});browser.unref();}catch{console.log('Không tự mở được trình duyệt. Hãy mở địa chỉ bên dưới bằng trình duyệt hiện đại.');}
+ if(process.env.STUDY_NO_BROWSER!=='1')try{const browser=spawn(W.browserLauncher(),['url.dll,FileProtocolHandler',url+'/?v=retry-wrong-9'],{detached:true,windowsHide:true,stdio:'ignore'});await new Promise((resolve,reject)=>{browser.once('error',reject);browser.once('spawn',resolve);});browser.unref();}catch{console.log('Không tự mở được trình duyệt. Hãy mở địa chỉ bên dưới bằng trình duyệt hiện đại.');}
  console.log('Đã mở tool: '+url);
 }
 main().catch(e=>{console.error(e.message);process.exitCode=1;});

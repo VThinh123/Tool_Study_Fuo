@@ -1,5 +1,13 @@
 # Thay đổi
 
+## 3.2.0
+
+- Thêm nút Làm lại câu sai với số câu trong bộ đề đang chọn hoặc toàn môn.
+- Chỉ đặt lại lựa chọn/kết quả của câu đã chấm sai, giữ đánh dấu, hiệu chỉnh, vùng ảnh và tiến độ các câu khác. Câu chưa làm/chưa rõ đáp án không bị đưa vào lượt.
+- Giữ danh sách cố định khi chấm, hiển thị tiến độ lượt, cho làm tiếp các câu còn sai sau khi hoàn thành và thoát về đề đang học.
+- Lưu/khôi phục lượt qua tải lại trang, chuyển môn và sao lưu tiến độ; tiếp tục hỗ trợ bản sao lưu cũ.
+- Kiểm thử câu chọn một/nhiều đáp án, phạm vi đề, hiệu chỉnh cá nhân, câu trung lập, nhiều lượt làm lại và giao diện trên Chrome/Edge.
+
 ## 3.1.0
 
 - Dùng ảnh HTML thay cho ảnh nhúng trong SVG. Tự thử PNG nếu tải/giải mã thất bại; hiện thông báo và nút khôi phục khi mất tệp hoặc mất kết nối.

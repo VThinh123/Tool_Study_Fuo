@@ -40,6 +40,16 @@ Nếu tool nhận sai số lựa chọn hoặc kiểu chọn, mở **Điều ch�
 
 Nếu nguồn tham khảo sai, dùng **Hiệu chỉnh đáp án tham khảo** sau khi đối chiếu. Câu thiếu căn cứ có thể hiện kết quả trung lập; không phải mọi câu đều có đáp án xác định được tự động.
 
+### Làm lại câu sai trong một bộ đề
+
+1. Trong mục **Bộ đề**, chọn đề muốn làm lại. Nếu chọn **Tất cả bộ đề**, tool lấy câu sai của cả môn đang mở.
+2. Bấm **Làm lại câu sai (N)**. Chỉ những câu đã kiểm tra và được chấm sai mới được lấy; các câu đúng, chưa làm hoặc chưa rõ đáp án được giữ.
+3. Đọc ảnh và chọn đáp án lại. Lựa chọn/kết quả cũ của các câu trong lượt được đặt lại và cột đáp án được ẩn. Đánh dấu, đáp án tự hiệu chỉnh và vùng ảnh đã chỉnh vẫn còn.
+4. Danh sách câu trong lượt không thay đổi khi chấm. Sau khi làm đủ, có thể bấm **Làm lại câu sai** lần nữa để ôn riêng những câu vẫn sai.
+5. Bấm **Thoát làm lại** để về đề đang chọn. Đổi bộ đề cũng thoát chế độ; câu nào chưa trả lời lại sẽ nằm trong nhóm chưa làm. Tải lại trang hoặc chuyển môn rồi quay lại thì tool tiếp tục lượt đã lưu.
+
+Khung phía trên câu hỏi hiển thị tiến độ của lượt làm lại; các thống kê đầu trang vẫn tính cho cả bộ đề đang chọn. Trong lượt này, bộ lọc và tìm kiếm tạm khóa. Nút làm lại sẽ bị khóa nếu không có câu sai hoặc lượt hiện tại chưa hoàn thành. Kết quả lần làm mới được dùng để cập nhật tiến độ.
+
 ## 4. Thêm môn và chuyển môn
 
 Trong lúc học, menu **Chuyển môn học** ở đầu trang mở các môn đã lưu. Bấm **Thư viện môn** để về danh sách hoặc nhập môn mới. Kết quả, đánh dấu và hiệu chỉnh được lưu riêng theo môn.

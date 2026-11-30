@@ -6,7 +6,7 @@ Tool hỗ trợ nhiều môn, nhiều bộ đề và câu chọn một hoặc nh
 
 **Repo chỉ chứa chương trình. Bạn tự chuẩn bị và nhập thư mục đề của mình.**
 
-**Bản 3.1.0** sửa cơ chế hiển thị ảnh và tăng khả năng chuyển máy: ảnh HTML thông thường, PNG dự phòng, kiểm tra vùng ảnh trắng, khôi phục riêng ảnh lỗi và chuẩn hóa ảnh trước OCR. Mở lại `Mo_Tool_On_Tap.cmd` sau khi cập nhật để thay tiến trình cũ. Bản sửa PowerShell ENOENT từ 3.0.1 tiếp tục được giữ.
+**Bản 3.2.0** thêm **Làm lại câu sai** theo bộ đề, lưu lượt làm lại và cho tiếp tục các câu còn sai sau mỗi lượt. Các bản sửa ảnh trắng, đường dẫn chuyển máy và PowerShell từ 3.1.0 tiếp tục được giữ. Sau khi cập nhật, mở tool và tải lại trang để dùng giao diện mới.
 
 ## Bắt đầu nhanh trên Windows
 
@@ -28,6 +28,7 @@ Sau khi cài thư viện và ngôn ngữ OCR, việc đọc ảnh và học di�
 - **Chọn một hoặc nhiều đáp án:** nút A–H; có thể sửa số phương án và số đáp án cần chọn riêng cho từng câu nếu nhận diện chưa đúng.
 - **Chấm theo nguồn tham khảo:** ưu tiên tỷ lệ bình chọn, rồi xét bình luận/lời giải khi cần. Câu chưa đủ căn cứ được chấm trung lập. Bạn có thể tự hiệu chỉnh đáp án.
 - **Theo dõi tiến độ:** lọc câu sai/chưa làm, đánh dấu, trộn câu, tìm kiếm nội dung OCR, xuất và khôi phục bản sao lưu tiến độ.
+- **Làm lại câu sai:** chọn bộ đề rồi bấm nút có số câu sai. Chỉ các câu đã chấm sai được đưa vào lượt làm lại, ẩn đáp án và cho trả lời lại; giữ đánh dấu, hiệu chỉnh và kết quả các câu khác.
 - **Lưu trữ gọn:** nén JSON/OCR bằng gzip, dùng chung ảnh trùng và nén ảnh phù hợp bằng WebP lossless. Không giảm độ phân giải của vùng ảnh được giữ.
 
 ## Chuẩn bị thư mục đề
@@ -56,6 +57,14 @@ Tool hỗ trợ **PNG, JPG/JPEG, BMP, WebP**. PDF được liệt kê như tài 
 Phím tắt: **A–H** hoặc **1–8** để chọn; **Enter** để kiểm tra/chuyển câu khi con trỏ không nằm trong ô nhập hoặc nút.
 
 Xem [hướng dẫn cho người mới](docs/HUONG_DAN_NGUOI_MOI.md) để biết chi tiết về câu nhiều đáp án, thêm môn, sao lưu, chuyển máy và xử lý lỗi.
+
+## Làm lại các câu sai
+
+Chọn **Bộ đề** muốn ôn rồi bấm **Làm lại câu sai (N)**. Chọn **Tất cả bộ đề** nếu muốn gom câu sai của cả môn. Tính năng lấy các câu sai trong phạm vi bộ đề, tự bỏ từ khóa/bộ lọc đang dùng; câu đúng, chưa làm và chưa rõ đáp án không được đưa vào lượt này.
+
+Danh sách được giữ cố định trong suốt lượt làm lại, nên trả lời đúng không làm câu đó biến mất. Hoàn thành lượt rồi bấm nút lần nữa để làm tiếp các câu vẫn sai, hoặc bấm **Thoát làm lại** để quay về bộ đề. Đổi bộ đề cũng kết thúc chế độ làm lại. Các câu chưa trả lời trong lượt đã thoát vẫn là câu chưa làm.
+
+Tải lại trang hoặc chuyển môn rồi quay lại sẽ giữ lượt đang học; bản **Sao lưu/Khôi phục** cũng chứa lượt này. Kết quả mới thay thế kết quả cũ của các câu được làm lại; đánh dấu, đáp án hiệu chỉnh và vùng ảnh đã chỉnh được giữ. Trong lượt đang học, bộ lọc/tìm kiếm tạm khóa để giữ danh sách ổn định. Khi không có câu sai, nút sẽ bị vô hiệu hóa.
 
 ## Dữ liệu và quyền riêng tư
 

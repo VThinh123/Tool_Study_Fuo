@@ -46,6 +46,13 @@
  function toggle(selected,key,required){if(required===1)return selected.includes(key)?[]:[key];return selected.includes(key)?selected.filter(x=>x!==key):selected.length<required?[...selected,key]:selected;}
  function grade(q,selected){if(selected.length!==q.required)return {valid:false,reason:`Hãy chọn đủ ${q.required} đáp án.`};if(!q.answer.length||q.answer.length!==q.required||q.answer.some(k=>!q.options.some(o=>o.key===k)))return {valid:true,correct:null};return {valid:true,correct:same(q.answer,selected)};}
  function effective(q,overrides,layouts={}){const o=overrides[q.id],l=layouts[q.id];let result=l?{...q,options:Array.from({length:l.count},(_,i)=>({key:String.fromCharCode(65+i),text:''})),required:l.required}:q;if(l?.picture&&l.picture.source===q.image)result={...result,manualCrop:l.picture};result={...result,...resolveAnswer(result)};if(o)result={...result,answer:o.answer,required:l?l.required:o.required,source:'personal',note:o.note,needsReview:false};return result;}
+ function wrongIds(questions,state){return questions.filter(q=>{const r=state.records?.[q.id];if(state.set&&state.set!=='all'&&q.set!==state.set||!r?.checked)return false;const g=grade(effective(q,state.overrides||{},state.layouts||{}),r.selected);return g.valid&&g.correct===false;}).map(q=>q.id);}
+ function retryWrong(questions,state){
+  if(state.retry?.ids.some(id=>!state.records[id]?.checked))return [];
+  const ids=wrongIds(questions,state);if(!ids.length)return [];
+  for(const id of ids)state.records[id]={...state.records[id],selected:[],checked:false};
+  state.retry={set:state.set||'all',ids};state.filter='all';state.current=ids[0];return ids;
+ }
  function imageRect(r,width,height){
   const finite=(v,f)=>Number.isFinite(Number(v))?Number(v):f,w=Math.max(1,finite(width,1)),h=Math.max(1,finite(height,1));
   const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -68,7 +75,8 @@
   for(const [id,l] of Object.entries(value.layouts||{})){if(!map.has(id))continue;if(!l||!Number.isInteger(l.count)||l.count<2||l.count>8||!Number.isInteger(l.required)||l.required<1||l.required>l.count)throw Error('Thiết lập lựa chọn không hợp lệ.');layouts[id]={count:l.count,required:l.required};if(l.picture){const p=l.picture;if(![p.x,p.y,p.w,p.h].every(Number.isFinite)||p.x<0||p.y<0||p.w<=0||p.h<=0||p.x+p.w>1.000001||p.y+p.h>1.000001||typeof p.source!=='string'||p.source.length>250)throw Error('Vùng ảnh đã lưu không hợp lệ.');layouts[id].picture={x:p.x,y:p.y,w:p.w,h:p.h,source:p.source};}map.set(id,effective(map.get(id),{},layouts));}
   for(const [id,r] of Object.entries(value.records)){const q=map.get(id);if(!q)continue;if(!r||!Array.isArray(r.selected)||r.selected.some(k=>!q.options.some(o=>o.key===k))||new Set(r.selected).size!==r.selected.length||typeof r.bookmarked!=='boolean'||typeof r.checked!=='boolean')throw Error('Dữ liệu tiến độ không hợp lệ.');records[id]={selected:r.selected,bookmarked:r.bookmarked,checked:r.checked};}
   for(const [id,o] of Object.entries(value.overrides)){const q=map.get(id);if(!q)continue;if(!o||!Array.isArray(o.answer)||!Number.isInteger(o.required)||o.required<1||o.required>q.options.length||o.answer.length!==o.required||new Set(o.answer).size!==o.answer.length||o.answer.some(k=>!q.options.some(x=>x.key===k))||typeof o.note!=='string')throw Error('Dữ liệu đáp án hiệu chỉnh không hợp lệ.');overrides[id]={answer:o.answer,required:o.required,note:o.note.slice(0,4000)};}
-  return {version:1,records,overrides,layouts};
+  let retry=null;if(value.retry!=null){const r=value.retry;if(!r||typeof r.set!=='string'||!Array.isArray(r.ids)||r.ids.length>5000||r.ids.some(id=>typeof id!=='string'))throw Error('Danh sách câu làm lại không hợp lệ.');const ids=[...new Set(r.ids)].filter(id=>map.has(id)&&(r.set==='all'||map.get(id).set===r.set));if(ids.length)retry={set:r.set,ids};}
+  return {version:1,records,overrides,layouts,retry};
  }
- const api={same,toggle,grade,effective,validateBackup,pictureCrop,imageRect,resolveAnswer,answerDescription,ANSWER_POLICY};if(typeof module==='object'&&module.exports)module.exports=api;else root.PMG=api;
+ const api={same,toggle,grade,effective,wrongIds,retryWrong,validateBackup,pictureCrop,imageRect,resolveAnswer,answerDescription,ANSWER_POLICY};if(typeof module==='object'&&module.exports)module.exports=api;else root.PMG=api;
 })(typeof window==='object'?window:globalThis);

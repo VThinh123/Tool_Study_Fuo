@@ -2,7 +2,7 @@
  'use strict';
  const $=id=>document.getElementById(id), C=window.PMG;
  let data={questions:[],documents:[]},key='',sets=[];
- const blank=()=>({version:2,records:{},overrides:{},layouts:{},set:'all',filter:'all',current:null});
+ const blank=()=>({version:2,records:{},overrides:{},layouts:{},set:'all',filter:'all',current:null,retry:null});
  let state=blank();
  let list=[],index=0,shuffled=false;
  function warn(s){$('storageWarning').textContent=s;$('storageWarning').hidden=false;}
@@ -25,10 +25,12 @@
  }
  function status(q){const r=state.records[q.id];if(!r?.checked)return null;const g=C.grade(effective(q),r.selected);return g.valid?g.correct:null;}
  function buildList(preserve=true){
+  if(state.retry){state.set=state.retry.set;state.filter='all';$('setSelect').value=state.set;$('filter').value='all';$('search').value='';}
   const previous=preserve?state.current:null;
-  const term=norm($('search').value.trim());
+  const term=norm($('search').value.trim()),retryIds=state.retry?new Set(state.retry.ids):null;
   list=data.questions.filter(q=>{
    if(state.set!=='all'&&q.set!==state.set)return false;
+   if(retryIds)return retryIds.has(q.id);
    if(term&&!norm(q.question+' '+q.options.map(o=>o.text).join(' ')+' '+q.set+' '+q.page).includes(term))return false;
    const r=state.records[q.id],f=state.filter;
    return f==='all'||f==='unanswered'&&!r?.checked||f==='wrong'&&r?.checked&&status(q)===false||f==='bookmarked'&&r?.bookmarked||f==='unknown'&&effective(q).answer.length!==effective(q).required||f==='review'&&effective(q).needsReview;
@@ -115,8 +117,15 @@
   $('evidenceImage').replaceChildren();if(q.evidenceCrop)image($('evidenceImage'),q,q.evidenceCrop,'Ảnh nguồn: bình chọn, lời giải và bình luận người dùng');else{const p=document.createElement('p');p.className='notice';p.textContent='Ảnh này không có cột đáp án được nhận diện. Bạn có thể hiệu chỉnh sau khi đối chiếu tài liệu.';$('evidenceImage').append(p);}
  }
  function updateStats(){
-  const scope=data.questions.filter(q=>state.set==='all'||q.set===state.set),done=scope.filter(q=>state.records[q.id]?.checked),graded=done.filter(q=>status(q)!==null),correct=graded.filter(q=>status(q)===true);
+  const scope=data.questions.filter(q=>state.set==='all'||q.set===state.set),done=scope.filter(q=>state.records[q.id]?.checked),results=done.map(q=>status(q)),graded=results.filter(r=>r!==null),correct=results.filter(r=>r===true),wrong=results.filter(r=>r===false);
   $('done').textContent=done.length;$('correct').textContent=correct.length;$('accuracy').textContent=graded.length?Math.round(correct.length/graded.length*100)+'%':'—';
+  const retry=state.retry,roundDone=retry?retry.ids.filter(id=>state.records[id]?.checked).length:0;
+  $('retryWrong').textContent='Làm lại câu sai ('+wrong.length+')';$('retryWrong').disabled=!wrong.length||!!retry&&roundDone<retry.ids.length;$('retryWrong').title=retry&&roundDone<retry.ids.length?'Hoàn thành lượt hiện tại hoặc thoát để bắt đầu lượt khác.':state.set==='all'?'Làm lại các câu sai của môn đang mở.':'Làm lại các câu sai trong bộ đề đang chọn.';
+  $('filter').disabled=!!retry;$('search').disabled=!!retry;$('retryPanel').hidden=!retry;
+  if(retry){const ids=new Set(retry.ids),round=scope.filter(q=>ids.has(q.id)),checked=round.filter(q=>state.records[q.id]?.checked),grades=checked.map(q=>status(q)),bad=grades.filter(g=>g===false).length,unknown=grades.filter(g=>g===null).length;
+   $('retryTitle').textContent=roundDone===retry.ids.length?'Đã hoàn thành lượt làm lại':'Đang làm lại '+retry.ids.length+' câu sai';
+   $('retryProgress').textContent=`${retry.set==='all'?'Tất cả bộ đề':retry.set} · Đã kiểm tra ${roundDone}/${retry.ids.length} · Đúng ${grades.filter(g=>g===true).length} · Còn sai ${bad}`+(unknown?' · Cần đối chiếu '+unknown:'');
+  }
  }
  function renderGrid(){
   const done=list.filter(q=>state.records[q.id]?.checked).length;$('gridCount').textContent=`${done}/${list.length}`;$('progressBar').style.width=(list.length?done/list.length*100:0)+'%';
@@ -128,9 +137,11 @@
  function configureChoices(){const q=current();if(!q)return;const count=Number($('optionCount').value),required=Math.min(count,Number($('requiredCount').value));state.layouts[q.id]={...(state.layouts[q.id]||{}),count,required};const r=record(q.id);r.selected=[];r.checked=false;persist();render();}
  $('optionCount').addEventListener('change',configureChoices);$('requiredCount').addEventListener('change',configureChoices);
  $('bookmark').addEventListener('click',()=>{const q=current();record(q.id).bookmarked=!record(q.id).bookmarked;persist();render();});
- $('setSelect').addEventListener('change',()=>{state.set=$('setSelect').value;buildList(false);persist();});$('filter').addEventListener('change',()=>{state.filter=$('filter').value;buildList(false);persist();});
+ $('setSelect').addEventListener('change',()=>{state.retry=null;state.set=$('setSelect').value;buildList(false);persist();});$('filter').addEventListener('change',()=>{state.filter=$('filter').value;buildList(false);persist();});
  let timer;$('search').addEventListener('input',()=>{clearTimeout(timer);timer=setTimeout(()=>buildList(false),180);});
- $('clearFilters').addEventListener('click',()=>{state.filter='all';state.set='all';$('filter').value='all';$('setSelect').value='all';$('search').value='';buildList(false);});
+ $('clearFilters').addEventListener('click',()=>{state.retry=null;state.filter='all';state.set='all';$('filter').value='all';$('setSelect').value='all';$('search').value='';buildList(false);});
+ $('retryWrong').addEventListener('click',()=>{if(!C.retryWrong(data.questions,state).length)return;clearTimeout(timer);$('filter').value='all';$('search').value='';persist();buildList(false);window.scrollTo(0,0);});
+ $('exitRetry').addEventListener('click',()=>{state.retry=null;state.filter='all';$('filter').value='all';$('search').value='';persist();buildList();});
  $('shuffle').addEventListener('click',()=>{for(let i=list.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[list[i],list[j]]=[list[j],list[i]];}index=0;shuffled=true;$('shuffle').textContent='Trộn lại';render();});
  $('reset').addEventListener('click',()=>{if(!list.length||!confirm(`Làm lại ${list.length} câu đang hiển thị? Đánh dấu và đáp án đã hiệu chỉnh vẫn được giữ.`))return;for(const q of list){const r=record(q.id);r.selected=[];r.checked=false;}state.filter='all';$('filter').value='all';persist();buildList(false);});
  $('export').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({...state,bankId:data.id,bankName:data.name,exportedAt:new Date().toISOString()},null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=data.name.replace(/[^\p{L}\p{N}_-]/gu,'_')+'-tien-do.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
