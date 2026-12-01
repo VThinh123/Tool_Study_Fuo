@@ -1,4 +1,4 @@
-param([Parameter(Mandatory=$true)][string]$AppDirectory,[int]$MinimumVersion=5,[int]$Port=4173)
+param([Parameter(Mandatory=$true)][string]$AppDirectory,[int]$MinimumVersion=6,[int]$Port=4173)
 $ErrorActionPreference='Stop'
 $resolvedApp=[IO.Path]::GetFullPath($AppDirectory)
 if(!(Test-Path -LiteralPath (Join-Path $resolvedApp 'server.cjs'))){throw 'Tool directory is invalid.'}

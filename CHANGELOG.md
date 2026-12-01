@@ -1,5 +1,15 @@
 # Thay đổi
 
+## 3.3.0
+
+- Phân tích cụm chữ thay vì chỉ đếm điểm đen khi căn ảnh câu hỏi; loại viền, thanh cuộn và nút chuyển ảnh. Giữ dòng phương án ngắn, hình minh họa và cho chỉnh vùng thủ công với ảnh gốc còn nguyên.
+- Tìm lại chữ theo chiều dọc trong cùng cột câu hỏi khi khung cũ bị trắng. Cảnh báo rõ nếu chỉ có khung/mũi tên, giữ cột đáp án đã biết ở ngoài vùng câu hỏi. Làm mới ảnh cùng đường dẫn sau khi khôi phục để tránh giữ trạng thái trắng cũ.
+- Thêm quiz lấy ngẫu nhiên không lặp mã câu trong một đề/cả môn, chọn số câu, nguồn tất cả/chưa làm/câu sai và tùy chọn chỉ câu có đáp án tham khảo.
+- Lựa chọn quiz được lưu riêng; chỉ nộp toàn bộ bài mới mở đáp án và điểm. Hỗ trợ nhiều đáp án, câu bỏ qua, câu trung lập, rà kết quả và lưu kết quả vào tiến độ theo lựa chọn của người dùng.
+- Giữ lượt quiz qua tải lại trang, chuyển môn và sao lưu/khôi phục; thoát quay về chế độ học trước đó. Lượt quiz lưu không tương thích không làm mất tiến độ học thường.
+- Nâng phiên bản bộ chạy để phục vụ các mô-đun mới và thay phiên bản cũ khi mở file CMD. Không thêm thư viện phụ thuộc hay đưa dữ liệu môn lên Git.
+- Kiểm thử thuật toán vùng ảnh, đề có đáp án số ngắn, chấm quiz, lưu trạng thái và thao tác thật trên Chrome/Edge; kiểm thử khởi động từ đường dẫn tiếng Việt, PATH rỗng và thay tiến trình cũ. Firefox/WebKit chưa được kiểm thử trực tiếp.
+
 ## 3.2.0
 
 - Thêm nút Làm lại câu sai với số câu trong bộ đề đang chọn hoặc toàn môn.

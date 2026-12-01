@@ -3,7 +3,7 @@ const B=require('./lib/banks.cjs'),F=require('./folder-core.js');
 const S=require('./lib/storage.cjs');
 const W=require('./lib/windows.cjs');
 const TYPE={'html':'text/html; charset=utf-8','js':'text/javascript; charset=utf-8','css':'text/css; charset=utf-8','png':'image/png','jpg':'image/jpeg','jpeg':'image/jpeg','webp':'image/webp','bmp':'image/bmp','pdf':'application/pdf'};
-const STATIC=new Set(['index.html','style.css','app.js','core.js','folder-core.js','folder-loader.js']);
+const STATIC=new Set(['index.html','style.css','app.js','core.js','image-layout.js','quiz-core.js','folder-core.js','folder-loader.js']);
 function makeServer(){
  const jobs=new Map(),manifests=new Map(),pngCache=new Map(),pngPending=new Map(),token=crypto.randomBytes(24).toString('hex');let active=null,pngBytes=0;
  const equivalent=(a,b,metadata=true)=>{if(metadata&&a.name!==b.name||a.files.length!==b.files.length)return false;const files=new Map(b.files.map(f=>[f.path,f]));return a.files.every(f=>{const g=files.get(f.path);return g&&f.size===g.size&&f.kind===g.kind&&(!metadata||Math.abs(f.modified-g.modified)<=2);});};

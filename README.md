@@ -6,7 +6,7 @@ Tool hỗ trợ nhiều môn, nhiều bộ đề và câu chọn một hoặc nh
 
 **Repo chỉ chứa chương trình. Bạn tự chuẩn bị và nhập thư mục đề của mình.**
 
-**Bản 3.2.0** thêm **Làm lại câu sai** theo bộ đề, lưu lượt làm lại và cho tiếp tục các câu còn sai sau mỗi lượt. Các bản sửa ảnh trắng, đường dẫn chuyển máy và PowerShell từ 3.1.0 tiếp tục được giữ. Sau khi cập nhật, mở tool và tải lại trang để dùng giao diện mới.
+**Bản 3.3.0** sửa nhận diện vùng câu hỏi: bỏ viền/mũi tên của trình xem ảnh, căn vào nội dung chữ và giữ các phương án ngắn. Thêm **Quiz ngẫu nhiên** với số câu tùy chọn, nộp bài rồi xem điểm và đáp án. Sau khi cập nhật, chạy lại **Mo_Tool_On_Tap.cmd** và nhấn **Ctrl + F5** trên trang để dùng giao diện mới; giữ nguyên `Du_lieu_on_tap`.
 
 ## Bắt đầu nhanh trên Windows
 
@@ -29,6 +29,7 @@ Sau khi cài thư viện và ngôn ngữ OCR, việc đọc ảnh và học di�
 - **Chấm theo nguồn tham khảo:** ưu tiên tỷ lệ bình chọn, rồi xét bình luận/lời giải khi cần. Câu chưa đủ căn cứ được chấm trung lập. Bạn có thể tự hiệu chỉnh đáp án.
 - **Theo dõi tiến độ:** lọc câu sai/chưa làm, đánh dấu, trộn câu, tìm kiếm nội dung OCR, xuất và khôi phục bản sao lưu tiến độ.
 - **Làm lại câu sai:** chọn bộ đề rồi bấm nút có số câu sai. Chỉ các câu đã chấm sai được đưa vào lượt làm lại, ẩn đáp án và cho trả lời lại; giữ đánh dấu, hiệu chỉnh và kết quả các câu khác.
+- **Quiz ngẫu nhiên:** lấy số câu tùy chọn từ một bộ đề hoặc cả môn, có nguồn câu chưa làm/câu sai. Mỗi câu xuất hiện một lần; nộp bài mới hiện đáp án và điểm. Lượt quiz được lưu riêng, chỉ cập nhật tiến độ ôn tập khi bạn bấm lưu kết quả.
 - **Lưu trữ gọn:** nén JSON/OCR bằng gzip, dùng chung ảnh trùng và nén ảnh phù hợp bằng WebP lossless. Không giảm độ phân giải của vùng ảnh được giữ.
 
 ## Chuẩn bị thư mục đề
@@ -65,6 +66,16 @@ Chọn **Bộ đề** muốn ôn rồi bấm **Làm lại câu sai (N)**. Chọn
 Danh sách được giữ cố định trong suốt lượt làm lại, nên trả lời đúng không làm câu đó biến mất. Hoàn thành lượt rồi bấm nút lần nữa để làm tiếp các câu vẫn sai, hoặc bấm **Thoát làm lại** để quay về bộ đề. Đổi bộ đề cũng kết thúc chế độ làm lại. Các câu chưa trả lời trong lượt đã thoát vẫn là câu chưa làm.
 
 Tải lại trang hoặc chuyển môn rồi quay lại sẽ giữ lượt đang học; bản **Sao lưu/Khôi phục** cũng chứa lượt này. Kết quả mới thay thế kết quả cũ của các câu được làm lại; đánh dấu, đáp án hiệu chỉnh và vùng ảnh đã chỉnh được giữ. Trong lượt đang học, bộ lọc/tìm kiếm tạm khóa để giữ danh sách ổn định. Khi không có câu sai, nút sẽ bị vô hiệu hóa.
+
+## Làm quiz ngẫu nhiên
+
+1. Mở môn, bấm **Quiz ngẫu nhiên**.
+2. Chọn một bộ đề hoặc **Tất cả bộ đề**, nguồn **Tất cả câu hỏi / Câu chưa làm / Câu đã làm sai**, rồi nhập số câu. Mặc định chỉ lấy câu có đáp án tham khảo; bỏ chọn nếu muốn tự đối chiếu cả câu chưa rõ đáp án.
+3. Bấm **Bắt đầu quiz**. Tool lấy ngẫu nhiên các câu không trùng mã câu trong lượt. Có thể quay lại sửa lựa chọn hoặc dùng bảng số câu để bỏ qua; cột đáp án được ẩn đến khi nộp toàn bộ bài.
+4. Bấm **Nộp bài quiz** để xem điểm và rà từng câu. Câu nhiều đáp án phải khớp toàn bộ; câu có đáp án nhưng bị bỏ qua/chưa chọn đủ được tính 0 điểm. Câu chưa xác định đáp án được giữ trung lập và không nằm trong mẫu số tính điểm.
+5. Bấm **Lưu kết quả vào tiến độ** nếu muốn cập nhật kết quả ôn tập của các câu đã trả lời đủ. Câu bỏ qua và đánh dấu cũ được giữ. **Quiz mới** thay lượt hiện tại; **Thoát quiz** quay về chế độ học thường và kết thúc lượt quiz.
+
+Đóng/tải lại trang hoặc chuyển môn rồi quay lại sẽ tiếp tục lượt quiz; **Sao lưu/Khôi phục** cũng chứa lượt đó. Tính năng **Trộn câu** vẫn dùng để đảo thứ tự danh sách khi học thường. Trong quiz, muốn chỉnh số lựa chọn hoặc kiểu chọn bị OCR nhận sai, hãy thoát quiz để chỉnh câu trong chế độ học thường rồi tạo lượt mới. Chỉnh vùng từ ảnh nguồn chỉ mở sau khi nộp hoặc thoát quiz, vì ảnh nguồn có thể chứa đáp án.
 
 ## Dữ liệu và quyền riêng tư
 
@@ -113,7 +124,7 @@ npm.cmd start
 
 `npm.cmd run test:startup` kiểm tra khởi động một bản sao tại đường dẫn tiếng Việt, thư viện native, PATH rỗng và tự thay tiến trình cũ trên một cổng kiểm thử riêng.
 
-Các bài kiểm thử 3.1.0 đã chạy trên **Chrome và Edge**: kiểm tra điểm ảnh hiển thị thật, ẩn cột đáp án, dự phòng PNG khi chặn ảnh gốc, vùng cắt lỗi/trắng, chỉnh vùng và giữ tiến độ, màn hình nhỏ, nhập PNG/WebP/JPEG xoay EXIF, đường dẫn tiếng Việt, dữ liệu bị thiếu và thư viện chuyển vị trí. **Firefox và các engine khác chưa được chạy kiểm thử trực tiếp cho bản này**; giao diện dùng chuẩn web thay vì API ảnh riêng của Chrome. Phần OCR vẫn yêu cầu máy Windows, không hỗ trợ chạy native trên macOS/Linux.
+Các bài kiểm thử đã chạy trên **Chrome và Edge**: điểm ảnh hiển thị thật, ẩn cột đáp án, PNG dự phòng, vùng cắt lỗi/trắng, bỏ viền/mũi tên, tải lại ảnh đã khôi phục, chỉnh vùng và giữ tiến độ, làm lại câu sai, quiz ngẫu nhiên, màn hình nhỏ, nhập PNG/WebP/JPEG xoay EXIF, đường dẫn tiếng Việt, dữ liệu bị thiếu và thư viện chuyển vị trí. **Firefox và các engine khác chưa được chạy kiểm thử trực tiếp cho bản này**; giao diện dùng chuẩn web thay vì API ảnh riêng của Chrome. Phần OCR vẫn yêu cầu máy Windows, không hỗ trợ chạy native trên macOS/Linux.
 
 Trên Windows đã có OCR en-US, chạy `npm.cmd run test:ocr` trong `pmg201-study` để kiểm tra nhập một ảnh mẫu tự tạo khi `PATH` rỗng, gồm khởi chạy PowerShell, OCR và lưu môn.
 

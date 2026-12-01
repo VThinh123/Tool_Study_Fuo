@@ -50,6 +50,19 @@ Nếu nguồn tham khảo sai, dùng **Hiệu chỉnh đáp án tham khảo** sa
 
 Khung phía trên câu hỏi hiển thị tiến độ của lượt làm lại; các thống kê đầu trang vẫn tính cho cả bộ đề đang chọn. Trong lượt này, bộ lọc và tìm kiếm tạm khóa. Nút làm lại sẽ bị khóa nếu không có câu sai hoặc lượt hiện tại chưa hoàn thành. Kết quả lần làm mới được dùng để cập nhật tiến độ.
 
+### Tạo quiz ngẫu nhiên
+
+1. Bấm **Quiz ngẫu nhiên**, chọn bộ đề hoặc tất cả bộ đề của môn.
+2. Chọn nguồn câu: tất cả, chưa làm hoặc đã làm sai. Nguồn dựa trên tiến độ ôn tập đã lưu; kết quả quiz chưa lưu chưa thay đổi nguồn này.
+3. Nhập số câu trong giới hạn **Có N câu phù hợp**. Mặc định tool chỉ lấy câu có đáp án tham khảo để chấm. Có thể bỏ chọn mục này để lấy cả câu cần tự đối chiếu. Không có câu phù hợp thì nút bắt đầu bị khóa.
+4. Bấm **Bắt đầu quiz**. Mỗi câu chỉ xuất hiện một lần theo mã câu; các ảnh trùng nội dung nhưng có mã riêng vẫn có thể cùng được chọn. Dùng **Lưu và sang câu tiếp**, **Câu trước/Câu tiếp theo** hoặc bảng số câu để di chuyển. Bạn có thể sửa đáp án trước khi nộp.
+5. Bấm **Nộp bài quiz**. Nếu còn câu chưa chọn đủ, tool hỏi trước khi nộp. Đáp án, lời giải và điểm chỉ xuất hiện sau bước này. Câu nhiều đáp án phải khớp toàn bộ tổ hợp; câu có đáp án bị bỏ qua/chưa chọn đủ tính 0 điểm. Câu chưa rõ đáp án được ghi **Cần đối chiếu**, không tính vào mẫu số điểm trên thang 10.
+6. Rà kết quả rồi bấm **Lưu kết quả vào tiến độ** nếu muốn dùng kết quả này để ôn tiếp. Chỉ câu trả lời đủ được cập nhật; câu bỏ qua giữ kết quả học cũ, các đánh dấu được giữ. Bấm **Quiz mới** để thay lượt hiện tại, hoặc **Thoát quiz** để kết thúc và quay về bộ đề đang học trước đó.
+
+Lượt quiz dùng lựa chọn riêng nên bắt đầu/nộp quiz không đặt lại tiến độ ôn tập. Tải lại trang, chuyển môn rồi quay lại hoặc **Sao lưu/Khôi phục** sẽ giữ thứ tự và câu đã chọn, nếu trình duyệt cho lưu dữ liệu. Thoát hoặc tạo lượt mới sẽ thay lượt hiện tại; hãy lưu kết quả trước nếu cần. Không có đồng hồ đếm ngược.
+
+Nếu OCR nhận sai số lựa chọn/kiểu chọn, thoát quiz để chỉnh câu trong chế độ học thường rồi tạo quiz mới. Trong lúc chưa nộp, chức năng mở ảnh nguồn để chỉnh vùng bị khóa vì ảnh nguồn có thể lộ đáp án; bạn vẫn có thể phóng to phần câu hỏi. Sau khi nộp có thể chỉnh vùng ảnh.
+
 ## 4. Thêm môn và chuyển môn
 
 Trong lúc học, menu **Chuyển môn học** ở đầu trang mở các môn đã lưu. Bấm **Thư viện môn** để về danh sách hoặc nhập môn mới. Kết quả, đánh dấu và hiệu chỉnh được lưu riêng theo môn.
@@ -73,13 +86,15 @@ Không chỉ chép riêng thư mục `Ten_mon`, vì ảnh dùng chung nằm tron
 
 ### Ảnh câu hỏi trắng hoặc không tải được
 
-1. Cập nhật bản **3.1.0 trở lên**, giữ nguyên `Du_lieu_on_tap`, rồi mở lại **Mo_Tool_On_Tap.cmd**. Chỉ tải lại tab không thay chương trình cũ đang chạy nền. Nếu tool đang nhập ảnh, đợi nhập xong trước khi cập nhật.
+1. Cập nhật bản **3.3.0 trở lên**, giữ nguyên `Du_lieu_on_tap`, rồi mở lại **Mo_Tool_On_Tap.cmd** và nhấn **Ctrl + F5** trên trang. Chỉ tải lại tab không thay chương trình cũ đang chạy nền. Nếu tool đang nhập ảnh, đợi nhập xong trước khi cập nhật.
 2. Khi ảnh lỗi tải/giải mã, tool thử bản PNG tương thích. Nếu vẫn lỗi, thông báo sẽ có **Thử tải lại ảnh** và **Khôi phục ảnh**.
 3. Nếu ảnh đã tải nhưng phần câu hỏi bị cắt nhầm, bấm **Chỉnh vùng ảnh** và kéo chuột khoanh đủ đề cùng các phương án. Bấm **Lưu vùng đã chọn**. Vùng chỉnh được lưu cùng tiến độ và bản sao lưu. Ảnh trong cửa sổ chỉnh là ảnh gốc, có thể chứa đáp án.
 4. Nếu ảnh gốc trong cửa sổ chỉnh cũng trắng/thiếu chữ, bấm **Khôi phục ảnh**, chọn lại **đúng thư mục môn ban đầu**, rồi bấm nạp. Tool chỉ nhận lại ảnh cần sửa, giữ nguyên mã môn và kết quả học của các câu khác.
 5. Khi chuyển máy, chép **toàn bộ** `Du_lieu_on_tap`, gồm `_assets`. Chép riêng thư mục tên môn sẽ thiếu ảnh.
 
-Bản dữ liệu cũ có thể đã cắt bỏ nội dung do nhận sai bố cục; cần ảnh nguồn để khôi phục phần bị mất. Không cần xóa cả thư viện hay xóa tiến độ để sửa một ảnh.
+Bản 3.3.0 phân biệt các cụm chữ với viền đen, thanh cuộn và nút chuyển ảnh, rồi căn lại phần câu hỏi trong cột đã xác định, giữ cả phương án ngắn và hình minh họa nhận diện được. Nếu vị trí theo chiều dọc cũ bị trắng, tool thử tìm lại chữ trong cùng cột; không tự mở sang cột đáp án đã biết. Nếu chỉ còn khung trắng, tool hiện cảnh báo để bạn xem nguồn hoặc khôi phục thay vì coi viền/mũi tên là nội dung. Thay tệp ảnh sau khi khôi phục cũng làm mới vùng hiển thị, kể cả khi đường dẫn ảnh không đổi.
+
+Bố cục lạ vẫn có thể cần khoanh thủ công. Bản dữ liệu cũ có thể đã cắt bỏ nội dung; ảnh nguồn vốn trắng hoặc mất chữ thì code không thể dựng lại phần bị mất. Cần tệp nguồn có câu hỏi để khôi phục. Không cần xóa cả thư viện hay xóa tiến độ để sửa một ảnh.
 
 Tool dùng ảnh HTML và PNG dự phòng để phù hợp với các trình duyệt hiện đại, không bắt buộc Chrome. Nếu trình duyệt/tiện ích đã tắt toàn bộ hình ảnh hoặc chặn địa chỉ cục bộ, cần cho phép hình ảnh và địa chỉ `127.0.0.1`. Chế độ chặn lưu trữ của trình duyệt có thể làm mất khả năng nhớ tiến độ, nhưng ảnh vẫn được hiển thị; hãy dùng Sao lưu trước khi đóng trang.
 

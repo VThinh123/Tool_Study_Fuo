@@ -46,7 +46,7 @@
  $('changeFolder').addEventListener('click',showPicker);$('returnStudy').addEventListener('click',()=>{if(!window.StudyApp.hasBank())return;$('folderScreen').hidden=true;$('studyScreen').hidden=false;for(const id of ['changeFolder','export','import'])$(id).hidden=false;});
  async function init(){
   if(location.protocol==='file:'){$('launchHelp').hidden=false;$('loadFolder').disabled=true;return;}
-  try{const session=await api('session');token=session.token;if(session.version<5)throw Error('Cần mở lại Mo_Tool_On_Tap.cmd để chạy bản sửa hiển thị ảnh.');$('launchHelp').hidden=true;await refreshLibrary();let pending;try{pending=sessionStorage.getItem('study-pending-import');}catch{}if(pending&&/^[a-f0-9]{32}$/.test(pending)){setBusy(true);try{await poll(pending);}catch(e){error(e.message);}finally{setBusy(false);}}}
+  try{const session=await api('session');token=session.token;if(session.version<6)throw Error('Cần mở lại Mo_Tool_On_Tap.cmd để chạy bản sửa vùng ảnh và quiz.');$('launchHelp').hidden=true;await refreshLibrary();let pending;try{pending=sessionStorage.getItem('study-pending-import');}catch{}if(pending&&/^[a-f0-9]{32}$/.test(pending)){setBusy(true);try{await poll(pending);}catch(e){error(e.message);}finally{setBusy(false);}}}
   catch(err){$('launchHelp').hidden=false;error(err.message);}
  }
  init();

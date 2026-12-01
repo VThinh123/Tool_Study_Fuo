@@ -1,5 +1,5 @@
 const fs=require('node:fs'),path=require('node:path');
-const RUNTIME_VERSION=5;
+const RUNTIME_VERSION=6;
 function executable(relative,label,{env=process.env,platform=process.platform,isFile=p=>{try{return fs.statSync(p).isFile();}catch{return false;}}}={}){
  if(platform!=='win32')throw Error('Chức năng đọc ảnh cần Windows 10/11 và Windows PowerShell. Hãy chạy tool trên máy Windows.');
  const get=name=>Object.entries(env).find(([key])=>key.toLowerCase()===name.toLowerCase())?.[1]||'';
