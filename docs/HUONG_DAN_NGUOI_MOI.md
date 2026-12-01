@@ -33,6 +33,8 @@ Môn nhập xong sẽ hiện trong **Môn đã lưu**. Những lần sau chọn 
 - Đọc đề và các phương án ngay trên ảnh. Dùng **+**, **−**, **Vừa khung** hoặc **Ảnh lớn** để nhìn rõ.
 - Bấm nút A, B, C… bên dưới ảnh. Câu chọn nhiều yêu cầu chọn đủ số đáp án trước khi kiểm tra.
 - Bấm **Kiểm tra đáp án** để xem kết quả và cột nguồn bên cạnh.
+- Trả lời đúng: nút vừa kiểm tra chuyển thành **Câu tiếp theo**. Trả lời sai: chọn **Làm lại** hoặc **Câu tiếp theo** tại cùng vị trí. **Làm lại** xóa lựa chọn của lần làm hiện tại và ẩn đáp án để bạn chọn lại; đánh dấu, hiệu chỉnh và kết quả các câu khác được giữ. Chuyển tiếp giữ kết quả sai để ôn sau.
+- Với câu chưa rõ đáp án, tool giữ kết quả trung lập và vẫn cho làm lại hoặc tiếp tục. Ở câu cuối trong danh sách, nút chính hiện **Đã đến câu cuối** và không chuyển vượt danh sách; nếu sai vẫn có thể làm lại. Trong quiz, các nút tiếp tục theo luồng lưu câu/nộp toàn bài như mô tả bên dưới.
 - Chỉ khi toàn bộ tổ hợp đáp án khớp đáp án tham khảo thì câu nhiều lựa chọn mới được tính đúng.
 - Dùng **Câu trước/Câu tiếp theo**, đánh dấu hoặc bộ lọc để ôn lại.
 

@@ -1,6 +1,6 @@
 {
   "name": "goc-on-tap-local",
-  "version": "3.3.0",
+  "version": "3.3.1",
   "private": true,
   "description": "Offline exam-image study tool with Windows OCR and a persistent subject library",
   "repository": {

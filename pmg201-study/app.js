@@ -99,12 +99,15 @@
    if(r.checked&&q.answer.length===q.required){if(q.answer.includes(o.key))b.classList.add('correct');else if(r.selected.includes(o.key))b.classList.add('incorrect');}
    b.addEventListener('click',()=>choose(o.key));$('options').append(b);
   }
-  $('selectionInfo').textContent=state.quiz?(state.quiz.submitted?'Đã nộp quiz · Đang xem kết quả':`Đã chọn ${r.selected.length} / ${q.required} · Đáp án hiện sau khi nộp bài`):r.checked?'Đã kiểm tra · Có thể làm lại câu này':`Đã chọn ${r.selected.length} / ${q.required}`;
-  $('check').textContent=state.quiz?(state.quiz.submitted?'Xem câu tiếp':index===list.length-1?'Nộp bài quiz':'Lưu và sang câu tiếp'):r.checked?'Làm lại câu này':'Kiểm tra đáp án';$('check').disabled=state.quiz?.submitted?index===list.length-1:!r.checked&&r.selected.length!==q.required;
+  const graded=!state.quiz&&r.checked,grade=graded?C.grade(q,r.selected):null,last=index===list.length-1;
+  $('selectionInfo').textContent=state.quiz?(state.quiz.submitted?'Đã nộp quiz · Đang xem kết quả':`Đã chọn ${r.selected.length} / ${q.required} · Đáp án hiện sau khi nộp bài`):graded?(grade.correct===true?'Đã trả lời đúng':grade.correct===false?'Có thể làm lại hoặc sang câu tiếp theo':'Chưa rõ đáp án · Có thể làm lại hoặc tiếp tục')+(last?' · Câu cuối trong danh sách':''):`Đã chọn ${r.selected.length} / ${q.required}`;
+  $('check').textContent=state.quiz?(state.quiz.submitted?'Xem câu tiếp':last?'Nộp bài quiz':'Lưu và sang câu tiếp'):graded?(last?'Đã đến câu cuối':'Câu tiếp theo'):'Kiểm tra đáp án';$('check').disabled=state.quiz?.submitted?last:graded?last:r.selected.length!==q.required;
+  $('check').title=graded&&last?'Bạn đang ở câu cuối trong danh sách hiện tại.':'';
+  $('retryQuestion').hidden=!graded||grade.correct===true;
   document.querySelector('.choice-settings').hidden=!!state.quiz;$('editAnswer').hidden=!!state.quiz;
   $('bookmark').textContent=r.bookmarked?'★ Đã đánh dấu':'☆ Đánh dấu';$('bookmark').classList.toggle('bookmarked',r.bookmarked);$('bookmark').setAttribute('aria-pressed',String(r.bookmarked));
-  $('prev').disabled=index===0;$('next').disabled=index===list.length-1;
-  $('keyboardHint').textContent=state.quiz&&!state.quiz.submitted?'A–H để chọn · Enter để lưu / chuyển câu':r.checked?'Enter để đến câu tiếp theo':'A–H để chọn · Enter để kiểm tra';
+  $('prev').disabled=index===0;$('next').disabled=last;$('next').hidden=graded;
+  $('keyboardHint').textContent=r.checked&&last?'Bạn đang ở câu cuối':state.quiz&&!state.quiz.submitted?'A–H để chọn · Enter để lưu / chuyển câu':r.checked?'Enter để đến câu tiếp theo':'A–H để chọn · Enter để kiểm tra';
   image($('originalImage'),q,C.pictureCrop(q,true),'Trọn khung câu hỏi gốc, cột đáp án được ẩn');
   for(const button of document.querySelectorAll('[data-zoom=crop]')){button.disabled=!!state.quiz&&!state.quiz.submitted;button.title=button.disabled?'Nộp hoặc thoát quiz trước khi mở ảnh nguồn.':'';}
   if(r.checked)renderResult(q,r);
@@ -112,7 +115,8 @@
  }
  function choose(k){const q=current(),r=record(q.id);if(state.quiz?state.quiz.submitted:r.checked)return;r.selected=C.toggle(r.selected,k,q.required);persist();render();}
  function submitQuiz(){if(!state.quiz||state.quiz.submitted)return;const result=Q.summary(data.questions,state);if(result.unanswered&&!confirm(`Còn ${result.unanswered} câu chưa chọn đủ đáp án. Nộp bài quiz bây giờ?`))return;Q.submit(state);persist();render();window.scrollTo(0,0);}
- function check(){const q=current();if(!q)return;const r=record(q.id);if(state.quiz){if(state.quiz.submitted){navigate(index+1);return;}if(!C.grade(q,r.selected).valid)return;if(index<list.length-1)navigate(index+1);else submitQuiz();return;}if(r.checked){r.checked=false;r.selected=[];persist();render();return;}const g=C.grade(q,r.selected);if(!g.valid)return;r.checked=true;persist();render();}
+ function check(){const q=current();if(!q)return;const r=record(q.id);if(state.quiz){if(state.quiz.submitted){navigate(index+1);return;}if(!C.grade(q,r.selected).valid)return;if(index<list.length-1)navigate(index+1);else submitQuiz();return;}if(r.checked){navigate(index+1);return;}const g=C.grade(q,r.selected);if(!g.valid)return;r.checked=true;persist();render();}
+ function retryQuestion(){const q=current();if(!q||state.quiz)return;const r=record(q.id);if(!r.checked)return;r.checked=false;r.selected=[];persist();render();}
  function renderResult(q,r){
   const g=C.grade(q,r.selected),result=$('result');result.hidden=false;
   result.className='result'+(!g.valid||g.correct===null?' neutral':g.correct===false?' bad':'');
@@ -153,7 +157,7 @@
   list.forEach((q,i)=>{const b=document.createElement('button'),r=state.records[q.id];b.textContent=i+1;b.className=i===index?'current':'';if(answered(q))b.classList.add(status(q)===true?'done-correct':status(q)===false?'done-wrong':'done-seen');if(r?.bookmarked)b.classList.add('marked');b.title=`${q.set} · Ảnh ${q.page}`;b.setAttribute('aria-label',`Câu ${i+1}, ${q.set}, ảnh ${q.page}`);if(i===index)b.setAttribute('aria-current','true');b.addEventListener('click',()=>navigate(i));$('questionGrid').append(b);});
  }
  function navigate(i){if(i<0||i>=list.length)return;index=i;render();document.querySelector('.question-meta').scrollIntoView({behavior:'smooth',block:'start'});}
- $('check').addEventListener('click',check);$('prev').addEventListener('click',()=>navigate(index-1));$('next').addEventListener('click',()=>navigate(index+1));
+ $('check').addEventListener('click',check);$('retryQuestion').addEventListener('click',retryQuestion);$('prev').addEventListener('click',()=>navigate(index-1));$('next').addEventListener('click',()=>navigate(index+1));
  function configureChoices(){const q=current();if(!q)return;const count=Number($('optionCount').value),required=Math.min(count,Number($('requiredCount').value));state.layouts[q.id]={...(state.layouts[q.id]||{}),count,required};const r=record(q.id);r.selected=[];r.checked=false;persist();render();}
  $('optionCount').addEventListener('change',configureChoices);$('requiredCount').addEventListener('change',configureChoices);
  $('bookmark').addEventListener('click',()=>{const q=current();learningRecord(q.id).bookmarked=!learningRecord(q.id).bookmarked;persist();render();});

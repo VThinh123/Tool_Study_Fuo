@@ -1,5 +1,11 @@
 # Thay đổi
 
+## 3.3.1
+
+- Sau khi chấm đúng, đổi nút Kiểm tra đáp án thành Câu tiếp theo; sau khi chấm sai, hiển thị Làm lại và Câu tiếp theo cạnh nhau. Câu trung lập vẫn có thể làm lại hoặc tiếp tục.
+- Chuyển tiếp giữ nguyên kết quả đã chấm; làm lại chỉ đặt lại lựa chọn của câu hiện tại và ẩn nguồn đáp án, giữ đánh dấu/hiệu chỉnh và tiến độ các câu khác.
+- Ẩn nút chuyển tiếp trùng bên dưới sau khi chấm, báo rõ câu cuối và giữ luồng nộp quiz. Hỗ trợ màn hình nhỏ và phím Enter; kiểm thử trên Chrome/Edge gồm câu chọn một/nhiều đáp án, làm lại câu sai, tải lại trang và câu cuối.
+
 ## 3.3.0
 
 - Phân tích cụm chữ thay vì chỉ đếm điểm đen khi căn ảnh câu hỏi; loại viền, thanh cuộn và nút chuyển ảnh. Giữ dòng phương án ngắn, hình minh họa và cho chỉnh vùng thủ công với ảnh gốc còn nguyên.

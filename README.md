@@ -6,7 +6,7 @@ Tool hỗ trợ nhiều môn, nhiều bộ đề và câu chọn một hoặc nh
 
 **Repo chỉ chứa chương trình. Bạn tự chuẩn bị và nhập thư mục đề của mình.**
 
-**Bản 3.3.0** sửa nhận diện vùng câu hỏi: bỏ viền/mũi tên của trình xem ảnh, căn vào nội dung chữ và giữ các phương án ngắn. Thêm **Quiz ngẫu nhiên** với số câu tùy chọn, nộp bài rồi xem điểm và đáp án. Sau khi cập nhật, chạy lại **Mo_Tool_On_Tap.cmd** và nhấn **Ctrl + F5** trên trang để dùng giao diện mới; giữ nguyên `Du_lieu_on_tap`.
+**Bản 3.3.1** cải thiện thao tác sau khi chấm: đúng thì nút chính thành **Câu tiếp theo**; sai thì có **Làm lại** và **Câu tiếp theo** ngay cạnh nhau. Câu chưa rõ đáp án vẫn cho làm lại hoặc tiếp tục; ở câu cuối có thông báo rõ. Giữ các tính năng căn ảnh và quiz ngẫu nhiên của 3.3.0. Sau khi cập nhật, chạy lại **Mo_Tool_On_Tap.cmd** và nhấn **Ctrl + F5** trên trang để dùng giao diện mới; giữ nguyên `Du_lieu_on_tap`.
 
 ## Bắt đầu nhanh trên Windows
 
@@ -52,7 +52,7 @@ Tool hỗ trợ **PNG, JPG/JPEG, BMP, WebP**. PDF được liệt kê như tài 
 1. Mở `Mo_Tool_On_Tap.cmd`.
 2. Chọn **Mở môn** trong thư viện hoặc dùng menu **Chuyển môn học**; không cần trỏ lại thư mục nguồn.
 3. Chọn bộ đề, đọc ảnh, chọn đáp án và bấm **Kiểm tra đáp án**.
-4. Đọc kết quả rồi đối chiếu phần bình chọn/lời giải vừa được mở ở bên cạnh.
+4. Đọc kết quả rồi đối chiếu phần bình chọn/lời giải vừa được mở ở bên cạnh. Đúng thì bấm **Câu tiếp theo** ngay tại nút vừa kiểm tra; sai thì chọn **Làm lại** để trả lời lại câu đó hoặc **Câu tiếp theo** để tiếp tục và giữ kết quả sai cho lần ôn sau.
 5. Dùng **Sao lưu** định kỳ để lưu tiến độ ra tệp JSON.
 
 Phím tắt: **A–H** hoặc **1–8** để chọn; **Enter** để kiểm tra/chuyển câu khi con trỏ không nằm trong ô nhập hoặc nút.
